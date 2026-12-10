@@ -248,6 +248,7 @@ def public_players(conn: sqlite3.Connection) -> list[dict]:
             "secondary_position": row["secondary_position"],
             "shirt_number": row["shirt_number"],
             "ovr": row["ovr"],
+            "joined_at": row["joined_at"],
             "x": float(row["x"]),
             "y": float(row["y"]),
             "skin_url": f"/media/player/{int(row['id'])}",
