@@ -20,7 +20,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         myx.DB_PATH = TEMP_DB
-        self.client = TestClient(TestServer(await myx.create_app()))
+        self.client = TestClient(TestServer(myx.create_app()))
         await self.client.start_server()
 
     async def asyncTearDown(self):
