@@ -313,6 +313,147 @@ button{cursor:pointer}
 @media(max-width:950px){.hero{grid-template-columns:1fr .8fr;gap:10px}.hero h1{font-size:clamp(70px,12vw,120px)}.roster-grid{grid-template-columns:repeat(2,1fr)}.queue-actions{grid-template-columns:75px 75px 1fr}.queue-actions .approve{grid-column:1/-1}.coach-tactics-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.wrap,.nav{width:min(100% - 28px,620px)}.nav{height:66px}.navlinks{display:none}.brand img{width:40px;height:46px}.brand strong{font-size:19px}.navright .btn{padding:10px 11px;font-size:9px}.hero{min-height:auto;display:flex;flex-direction:column;align-items:stretch;padding:62px 0 46px;gap:0}.hero:after{right:-45vw;width:140%;opacity:.42}.hero h1{font-size:clamp(67px,17vw,105px)}.hero p{font-size:13px}.hero-crest{min-height:310px;margin-top:15px}.hero-crest img{width:min(270px,65%)}.hero-crest:before{width:260px}.hero-label{right:4px;bottom:10px}.section{padding:42px 0}.section-head{align-items:start;flex-direction:column}.tactics-shell{grid-template-columns:1fr}.field-wrap{padding:6px}.field-player{width:43px}.field-player .avatar{width:31px;height:31px}.field-player .name{font-size:7px}.side-stats{display:grid;grid-template-columns:repeat(2,1fr)}.side-note{grid-column:1/-1}.roster-grid{grid-template-columns:1fr 1fr;gap:8px}.player-card{padding:11px}.player-photo{width:46px;height:46px}.player-meta strong{font-size:11px}.player-bottom{margin-top:10px}.join-section{padding:24px 18px}.footer{flex-direction:column}.form-grid{grid-template-columns:1fr}.field-group.full{grid-column:auto}.modal-body{padding:15px}.modal-head{padding:16px}.coach-top{padding:0 13px;height:64px}.coach-layout{width:calc(100% - 20px);display:block;margin:12px auto}.coach-side{position:static;display:flex;overflow:auto;margin-bottom:14px;gap:4px}.coach-side-label{display:none}.coach-tab{white-space:nowrap;width:auto;padding:10px}.coach-header h1{font-size:34px}.coach-metrics{gap:7px}.metric{padding:11px}.metric b{font-size:29px}.metric small{font-size:8px}.queue-info{grid-template-columns:1fr 1fr}.proof-grid{grid-template-columns:1fr 1fr}.proof img{height:145px}.queue-actions{grid-template-columns:1fr 1fr}.queue-actions .note{grid-column:1/-1}.queue-actions .approve{grid-column:1/-1}.squad-scroll{overflow:auto}.squad-table{min-width:1120px}.coach-tactics-grid{grid-template-columns:1fr}.coach-login{flex-direction:column}}
 @media(max-width:390px){.roster-grid{grid-template-columns:1fr}.navright .ghost{display:none}.field-player .name{max-width:55px}.proof img{height:125px}}
+ 
+/* MYX command workspace — layout inspired by the supplied tactical/analytics references */
+.coach-body{background:#080d14;color:#eaf3fb}
+.coach-top{height:68px;background:#070b10;border-color:rgba(157,183,208,.12);padding:0 22px}
+.coach-mark img{width:42px;height:48px}
+.coach-mark strong{font-size:20px}
+.coach-layout{width:min(1680px,calc(100% - 28px));margin:14px auto 28px;grid-template-columns:228px minmax(0,1fr);gap:15px;align-items:start}
+.coach-side{position:sticky;top:82px;min-height:calc(100vh - 96px);padding:14px 11px;background:#080d13;border:1px solid rgba(157,183,208,.12);border-radius:14px;display:flex;flex-direction:column}
+.workspace-brand{display:flex;align-items:center;gap:10px;padding:8px 9px 19px;border-bottom:1px solid rgba(157,183,208,.1);margin-bottom:12px}
+.workspace-brand img{width:40px;height:45px;object-fit:contain}
+.workspace-brand strong{display:block;font:900 20px/1 "Barlow Condensed";letter-spacing:.07em;color:#e9f9ff}
+.workspace-brand small{display:block;margin-top:5px;color:#6d8a9f;font-size:8px;letter-spacing:.15em}
+.coach-side-label{padding:12px 10px 7px;color:#668095;font-size:8px;letter-spacing:.17em}
+.side-label-spaced{margin-top:14px}
+.coach-tab{width:100%;gap:11px;padding:12px 11px;border-radius:8px;color:#91a7b8;font-size:10px;font-weight:800;letter-spacing:.02em}
+.coach-tab .side-icon{width:19px;text-align:center;color:#6f91a5;font-size:15px}
+.coach-tab:hover,.coach-tab.active{background:linear-gradient(90deg,rgba(19,200,244,.17),rgba(19,200,244,.035));color:#edfbff}
+.coach-tab.active{box-shadow:inset 2px 0 #13c8f4}
+.coach-tab.active .side-icon{color:#13c8f4}
+.workspace-side-foot{margin-top:auto;padding:18px 9px 5px;color:#7892a7;font-size:8px;letter-spacing:.12em;border-top:1px solid rgba(157,183,208,.1)}
+.workspace-side-foot .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#39dba2;margin-right:7px}
+.workspace-side-foot small{display:block;margin:8px 0 0 13px;color:#4f6b7e;font-size:7px}
+.coach-main{min-width:0}
+.workspace-topnav{height:42px;display:flex;align-items:center;gap:4px;overflow:auto;border-bottom:1px solid rgba(157,183,208,.11);margin-bottom:20px}
+.workspace-topnav button{height:42px;flex:none;padding:0 13px;background:transparent;border:0;border-bottom:2px solid transparent;color:#8298aa;font-size:8px;font-weight:900;letter-spacing:.13em}
+.workspace-topnav button.active,.workspace-topnav button:hover{color:#7deaff;border-bottom-color:#13c8f4}
+.workspace-topnav-spacer{flex:1}
+.workspace-season{flex:none;color:#547083;font-size:8px;letter-spacing:.16em}
+.workspace-page-header{margin:4px 0 18px}
+.coach-header h1{font-family:"Barlow Condensed";font-size:clamp(32px,3.2vw,46px);letter-spacing:.015em}
+.coach-header p{font-size:10px;color:#8198aa;line-height:1.6}
+.workspace-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:13px}
+.workspace-kpis .metric{position:relative;overflow:hidden;min-height:118px;padding:15px 13px 12px;border-radius:11px;border:1px solid rgba(72,183,216,.28);background:linear-gradient(145deg,#182838,#0c1723 75%);box-shadow:0 8px 26px rgba(0,0,0,.14)}
+.workspace-kpis .metric:nth-child(2n){border-color:rgba(56,215,155,.25)}
+.workspace-kpis .metric small{color:#9bb2c4;font-size:8px;letter-spacing:.1em}
+.workspace-kpis .metric b{font-size:36px;color:#effaff;margin-top:8px}
+.workspace-kpis .metric em{color:#6f889b;font-size:8px}
+.kpi-icon{float:right;color:#21c6ea;font-size:18px;opacity:.9}
+.workspace-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(280px,.88fr);gap:12px}
+.workspace-panel{min-width:0;padding:15px;border:1px solid rgba(157,183,208,.13);border-radius:12px;background:linear-gradient(145deg,#172432,#0d1722 80%);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.workspace-panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.workspace-panel-head small{display:block;color:#6392a8;font-size:7px;font-weight:900;letter-spacing:.18em}
+.workspace-panel-head strong{display:block;margin-top:4px;color:#eff8ff;font:800 20px/1 "Barlow Condensed";text-transform:uppercase;letter-spacing:.03em}
+.workspace-pitch-panel{grid-row:span 2}
+.dashboard-field-wrap{padding:7px;margin:0;border-radius:9px;background:#08111b}
+.dashboard-field-wrap .field{min-height:350px}
+.dashboard-field-wrap .field-player{transform:translate(-50%,-50%) scale(.85)}
+.workspace-pitch-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;color:#7290a5;font-size:8px;letter-spacing:.1em}
+.text-action{border:0;background:transparent;color:#67dff4;font-size:8px;font-weight:900;letter-spacing:.06em}
+.dashboard-match-list{display:grid;gap:7px}
+.dashboard-match-row{display:grid;grid-template-columns:30px minmax(0,1fr) 72px;align-items:center;gap:8px;padding:8px;border:1px solid rgba(157,183,208,.1);border-radius:8px;background:rgba(255,255,255,.018)}
+.dashboard-match-badge{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:rgba(19,200,244,.1);color:#9aeaff;font:900 10px "Barlow Condensed"}
+.dashboard-match-name{min-width:0;color:#d9e9f5;font-size:9px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-match-name small{display:block;margin-top:3px;color:#69869a;font-size:7px;font-weight:500}
+.dashboard-match-score{text-align:right;color:#a8eaff;font:900 21px "Barlow Condensed"}
+.dashboard-upcoming-head{display:flex;justify-content:space-between;align-items:center;margin:13px 0 7px;padding-top:10px;border-top:1px solid rgba(157,183,208,.1);color:#7190a4;font-size:7px;font-weight:900;letter-spacing:.15em}
+.dashboard-next-match{display:grid;gap:7px}
+.dashboard-record-chart{display:grid;gap:10px;padding:8px 2px}
+.dash-record-line{display:grid;grid-template-columns:65px minmax(0,1fr) 24px;align-items:center;gap:8px}
+.dash-record-line span{font-size:8px;color:#9eb3c4}
+.dash-record-track{height:8px;border-radius:20px;background:#08111b;overflow:hidden}
+.dash-record-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#11bce8,#39dca9)}
+.dash-record-line b{font-size:9px;color:#e7f5ff;text-align:right}
+.dashboard-scorers{display:grid;gap:7px}
+.dashboard-scorer-row{display:grid;grid-template-columns:22px minmax(0,1fr) 34px 34px;gap:7px;align-items:center;padding:7px 8px;border:1px solid rgba(157,183,208,.08);border-radius:7px}
+.dashboard-scorer-row>span{color:#6b879a;font-size:8px}
+.dashboard-scorer-row strong{min-width:0;color:#e5f2fc;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-scorer-row b{color:#73e2f5;text-align:center;font:800 16px "Barlow Condensed"}
+.dashboard-scorer-row small{display:block;color:#6e879a;font:700 6px Arial}
+.dashboard-position-chart{display:flex;gap:8px;align-items:end;min-height:100px;padding:10px 2px 3px}
+.position-column{display:flex;flex:1;flex-direction:column;align-items:center;gap:6px}
+.position-column b{color:#c8f7ff;font:800 15px "Barlow Condensed"}
+.position-column i{display:block;width:min(30px,70%);min-height:5px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,#19cbed,#116b8c)}
+.position-column small{color:#8199aa;font-size:7px;text-align:center}
+.reports-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.reports-wide{grid-column:1/-1}
+.reports-player-table{overflow:auto}
+.reports-player-row{display:grid;grid-template-columns:minmax(120px,1.4fr) repeat(4,minmax(55px,.5fr));gap:8px;padding:10px;border-bottom:1px solid rgba(157,183,208,.1);align-items:center;color:#dbeaf5;font-size:9px}
+.reports-player-row.head{color:#6f899c;font-size:7px;font-weight:900;letter-spacing:.1em}
+.reports-player-row b{color:#7beaff;text-align:center}
+.workspace-results-panel{grid-row:span 1}
+.coach-view{min-width:0}
+.tactics-topbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 11px;margin-bottom:10px;border:1px solid rgba(157,183,208,.13);border-radius:10px;background:#0a111a}
+.tactics-mode-group{display:flex;padding:3px;border-radius:7px;background:#070c12}
+.tactics-mode,.tactics-toolbar-action{border:1px solid transparent;border-radius:6px;background:transparent;color:#8ba2b4;padding:8px 12px;font-size:8px;font-weight:900;letter-spacing:.08em}
+.tactics-mode.active,.tactics-toolbar-action:hover{background:#13b8d6;color:#04121a}
+.tactics-toolbar-action{border-color:rgba(157,183,208,.12)}
+.tactics-topbar-spacer{flex:1}
+.tactics-tool-hint{color:#6e8ca1;font-size:7px;font-weight:900;letter-spacing:.13em}
+.tactics-studio-grid{display:grid;grid-template-columns:215px minmax(0,1fr) 215px;gap:10px;align-items:stretch}
+.tactic-left-panel,.tactic-tools-panel{min-width:0;padding:12px;border:1px solid rgba(157,183,208,.13);border-radius:11px;background:#090f17}
+.tactic-team-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.tactic-team-switch button{border:1px solid rgba(157,183,208,.15);border-radius:6px;background:#060b11;color:#8199aa;padding:9px 4px;font-size:7px;font-weight:900}
+.tactic-team-switch button.active{background:#13a9bf;color:#04131a;border-color:#1ad8ef}
+.tactic-field-label,.tactic-line-width label{display:block;margin:13px 0 6px;color:#7693a7;font-size:7px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.tactic-color-row{display:flex;align-items:center;gap:9px;padding-bottom:12px;border-bottom:1px solid rgba(157,183,208,.1);color:#8ba1b4;font-size:8px}
+.tactic-color-row input{width:32px;height:26px;padding:2px;border:1px solid rgba(157,183,208,.22);border-radius:5px;background:#050a10}
+.tactic-control-heading{display:flex;justify-content:space-between;margin:13px 0 7px;color:#7d95a8;font-size:7px;font-weight:900;letter-spacing:.15em}
+.tactic-left-panel select,.tactic-line-width select{width:100%;padding:9px;background:#060c13;border:1px solid rgba(157,183,208,.16);border-radius:6px;color:#e4f2fc;font-size:9px}
+.tactic-live-check{display:flex;align-items:center;gap:7px;margin:11px 0 15px;color:#9eb4c4;font-size:8px}
+.tactic-roster-list{display:grid;gap:6px;max-height:310px;overflow:auto}
+.tactic-roster-chip{display:flex;align-items:center;gap:8px;padding:7px;border:1px solid rgba(157,183,208,.09);border-radius:7px;background:#0d1823}
+.tactic-roster-chip img{width:26px;height:26px;object-fit:cover;border-radius:50%;background:#112b3b}
+.tactic-roster-chip span{min-width:0;flex:1;color:#d4e4f0;font-size:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tactic-roster-chip b{color:#82e9ff;font:800 12px "Barlow Condensed"}
+.tactic-reset{width:100%;margin-top:10px}
+.tactic-canvas-column{min-width:0;padding:10px;border:1px solid rgba(157,183,208,.13);border-radius:11px;background:#09121b}
+.tactic-canvas-topline,.tactic-canvas-footer{display:flex;justify-content:space-between;gap:8px;color:#7894a9;font-size:7px;font-weight:900;letter-spacing:.13em}
+.tactic-canvas-topline b{color:#4b7187;margin:0 6px}
+.tactic-canvas-footer{margin-top:9px;color:#57778b}
+.tactic-field-wrap{margin:13px 0 0;padding:7px;border-radius:8px;background:#06111b;perspective:1300px}
+.tactic-field-wrap .field{min-height:510px;touch-action:pan-y}
+.tactic-field-wrap.pitch-3d .field{transform:rotateX(17deg) scale(.94);transform-origin:center center;box-shadow:0 25px 36px rgba(0,0,0,.4);transition:transform .25s}
+.tactics-drawing-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5;pointer-events:none}
+.tactics-drawing-layer.drawing-enabled{pointer-events:auto;cursor:crosshair;touch-action:none}
+.tactics-drawing-layer line,.tactics-drawing-layer rect,.tactics-drawing-layer circle,.tactics-drawing-layer polyline,.tactics-drawing-layer polygon{vector-effect:non-scaling-stroke}
+.tactic-ball-marker{position:absolute;z-index:4;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:#f4f7fa;border:2px solid #263f54;box-shadow:0 0 0 4px rgba(255,255,255,.14);transform:translate(-50%,-50%);pointer-events:none}
+.tactic-ball-marker.hidden-ball{display:none}
+.tactic-timeline-panel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:9px;padding:10px;border:1px solid rgba(157,183,208,.14);border-radius:8px;background:#071019}
+.tactic-timeline-panel strong{display:block;color:#b8d5e5;font-size:8px;letter-spacing:.13em}
+.tactic-timeline-panel span{display:block;margin-top:3px;color:#66859a;font-size:7px}
+.tactic-timeline-panel input{width:100%;accent-color:#13c8f4}
+.tactic-tools-title strong{display:block;color:#dcebf5;font:800 18px "Barlow Condensed"}
+.tactic-tools-title small{display:block;margin-top:4px;color:#68849a;font-size:8px;line-height:1.5}
+.tactic-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+.tactic-tool{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(157,183,208,.13);border-radius:7px;background:#070c12;color:#8ba4b6}
+.tactic-tool b{font-size:19px;color:#b7d5e4}
+.tactic-tool span{font-size:7px;font-weight:900;letter-spacing:.07em}
+.tactic-tool.active,.tactic-tool:hover{background:#0c918f;border-color:#16dbdc;color:#efffff}
+.tactic-tool.active b,.tactic-tool:hover b{color:#efffff}
+.tactic-color-title{margin-top:20px;padding-top:14px;border-top:1px solid rgba(157,183,208,.1)}
+.tactic-palette{display:flex;gap:8px;margin:10px 0 15px}
+.tactic-palette button{width:22px;height:22px;border:2px solid #09111a;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 1px rgba(182,209,228,.28)}
+.tactic-palette button.active{box-shadow:0 0 0 2px #b8f5ff}
+.tactic-line-width select{margin-top:7px}
+.clear-drawings{width:100%;margin-top:13px}
+.tactic-tools-note{margin-top:14px;color:#657f92;font-size:7px;line-height:1.6}
+@media(max-width:1180px){.tactics-studio-grid{grid-template-columns:185px minmax(0,1fr)}.tactic-tools-panel{grid-column:1/-1;display:grid;grid-template-columns:180px 1fr 160px;gap:12px;align-items:start}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}.tactic-color-title{margin-top:0;padding-top:0;border:0}.tactic-tools-note{display:none}}
+@media(max-width:950px){.coach-layout{grid-template-columns:190px minmax(0,1fr)}.workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-dashboard-grid{grid-template-columns:1fr}.workspace-pitch-panel{grid-row:auto}.tactic-field-wrap .field{min-height:390px}}
+@media(max-width:720px){.coach-layout{width:calc(100% - 16px);display:block;margin:8px auto}.coach-side{position:static;min-height:0;display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:4px;margin-bottom:9px;padding:7px}.workspace-brand{flex:none;padding:0 7px 0 2px;margin:0;border:0}.workspace-brand img{width:29px;height:32px}.workspace-brand strong{font-size:14px}.workspace-brand small,.coach-side-label,.workspace-side-foot{display:none}.coach-tab{white-space:nowrap;flex:none;width:auto;padding:10px 9px;font-size:8px}.coach-tab .side-icon{display:none}.workspace-topnav{margin-bottom:14px}.workspace-topnav button{padding:0 10px;font-size:7px}.workspace-season{display:none}.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{min-height:100px}.workspace-kpis .metric b{font-size:31px}.coach-header{align-items:flex-start}.coach-header h1{font-size:32px}.workspace-panel{padding:11px}.dashboard-field-wrap .field{min-height:270px}.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:block}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tactic-field-wrap .field{min-height:290px}.tactic-tools-title small{max-width:none}.tactic-timeline-panel{grid-template-columns:1fr}.reports-grid{grid-template-columns:1fr}.reports-wide{grid-column:auto}.reports-player-row{min-width:490px}.reports-player-table{overflow:auto}.coach-header .live-tag{flex:none}}
+@media(max-width:390px){.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{padding:10px}.tactic-tool{min-height:53px}.tactic-tool span{font-size:6px}.tactics-topbar{gap:4px}.tactics-mode,.tactics-toolbar-action{padding:7px 8px;font-size:7px}}
 </style>
 </head>
 <body>
@@ -424,19 +565,62 @@ button{cursor:pointer}
   </div>
   <div id="coach-dashboard" class="coach-layout hidden">
     <aside class="coach-side">
-      <div class="coach-side-label">COMISSÃO TÉCNICA</div>
-      <button class="coach-tab active" data-coach-tab="overview">◫ Visão geral</button>
-      <button class="coach-tab" data-coach-tab="applications">▤ Fichas recebidas</button>
-      <button class="coach-tab" data-coach-tab="squad">♙ Gestão do elenco</button>
-      <button class="coach-tab" data-coach-tab="tactics">⌖ Tática ao vivo</button>
-      <button class="coach-tab" data-coach-tab="matches">⚽ Central de partidas</button>
-      <button class="coach-tab" data-coach-tab="trophies">🏆 Sala de troféus</button>
+      <div class="workspace-brand"><img src="/assets/mystrix-crest.svg" alt=""><div><strong>MYSTRIX FC</strong><small>CLUB WORKSPACE</small></div></div>
+      <div class="coach-side-label">CLUBE</div>
+      <button class="coach-tab active" data-coach-tab="overview"><span class="side-icon">◫</span>Dashboard</button>
+      <button class="coach-tab" data-coach-tab="matches"><span class="side-icon">▦</span>Fixtures</button>
+      <button class="coach-tab" data-coach-tab="squad"><span class="side-icon">♙</span>Players</button>
+      <button class="coach-tab" data-coach-tab="tactics"><span class="side-icon">⌖</span>Tactics Studio</button>
+      <button class="coach-tab" data-coach-tab="reports"><span class="side-icon">▥</span>Reports & Analytics</button>
+      <button class="coach-tab" data-coach-tab="trophies"><span class="side-icon">♜</span>Trophy Room</button>
+      <div class="coach-side-label side-label-spaced">ADMINISTRAÇÃO</div>
+      <button class="coach-tab" data-coach-tab="applications"><span class="side-icon">＋</span>Recruitment</button>
+      <div class="workspace-side-foot"><span class="pulse"></span> MYX COMMAND SYSTEM <small>CLUB SEASON · 2026</small></div>
     </aside>
     <main class="coach-main">
+      <div class="workspace-topnav">
+        <button class="active" data-go-tab="overview">DASHBOARD</button>
+        <button data-go-tab="matches">FIXTURES</button>
+        <button data-go-tab="squad">PLAYERS</button>
+        <button data-go-tab="tactics">TACTICS</button>
+        <button data-go-tab="reports">ANALYTICS</button>
+        <button data-go-tab="trophies">TROPHIES</button>
+        <span class="workspace-topnav-spacer"></span><span class="workspace-season">MYX / 2026</span>
+      </div>
       <section class="coach-view active" id="coach-view-overview">
-        <div class="coach-header"><div><div class="kicker">MYX / COMMAND</div><h1>Controle do clube.</h1><p>O centro de comando do Mystrix FC — elenco, avaliações e estratégia.</p></div><span id="overview-updated" class="live-tag off"><i></i> SINCRONIZADO</span></div>
-        <div class="coach-metrics"><div class="metric"><small>Fichas para avaliar</small><b id="metric-pending">00</b><em>Atletas aguardando decisão</em></div><div class="metric"><small>Elenco ativo</small><b id="metric-squad">00</b><em>Jogadores aprovados</em></div><div class="metric"><small>Formação publicada</small><b id="metric-formation">4-3-3</b><em>Sincronizada com o site</em></div><div class="metric"><small>Troféus oficiais</small><b id="metric-trophies">00</b><em>Conquistas do clube</em></div><div class="metric"><small>Partidas finalizadas</small><b id="metric-matches">00</b><em>Histórico de resultados</em></div></div>
-        <div class="panel panel-pad"><div class="panel-title"><strong>Próxima decisão</strong><small>FLUXO DO TÉCNICO</small></div><p style="font-size:12px;color:#9eb2c5;max-width:700px;line-height:1.8">Abra uma ficha, confira a imagem original da carta OVR e o print da skin no jogo, avalie as respostas e só então aprove ou recuse. O OVR público é preenchido manualmente pela comissão — o site não tenta adivinhar números a partir da imagem.</p><button class="btn" data-go-tab="applications">Abrir fichas recebidas ↗</button></div>
+        <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / CLUB COMMAND</div><h1>Elite performance analytics.</h1><p>Visão geral do elenco, partidas e organização tática do Mystrix FC.</p></div><span id="overview-updated" class="live-tag off"><i></i> SINCRONIZADO</span></div>
+        <div class="coach-metrics workspace-kpis">
+          <div class="metric"><span class="kpi-icon">♙</span><small>Elenco ativo</small><b id="metric-squad">00</b><em>Atletas registrados</em></div>
+          <div class="metric"><span class="kpi-icon">⚽</span><small>Partidas</small><b id="metric-matches">00</b><em>Jogos finalizados</em></div>
+          <div class="metric"><span class="kpi-icon">↗</span><small>Vitórias</small><b id="metric-wins">00</b><em>Campanha do clube</em></div>
+          <div class="metric"><span class="kpi-icon">◎</span><small>Gols do elenco</small><b id="metric-goals">00</b><em>Estatísticas individuais</em></div>
+          <div class="metric"><span class="kpi-icon">♜</span><small>Troféus</small><b id="metric-trophies">00</b><em>Conquistas cadastradas</em></div>
+        </div>
+        <div class="workspace-dashboard-grid">
+          <section class="workspace-panel workspace-pitch-panel">
+            <div class="workspace-panel-head"><div><small>TACTICAL OVERVIEW</small><strong>Soccer pitch · MYX</strong></div><span class="match-state" id="dashboard-formation">4-3-3</span></div>
+            <div class="field-wrap dashboard-field-wrap"><div class="field" id="dashboard-field"><div class="field-line field-center"></div><div class="field-line field-box-top"></div><div class="field-line field-box-bottom"></div><div class="field-line field-small-top"></div><div class="field-line field-small-bottom"></div><div class="field-spot"></div><div class="field-empty" id="dashboard-field-empty">O posicionamento do elenco aparece aqui.</div></div></div>
+            <div class="workspace-pitch-foot"><span id="dashboard-tactic-status">TACTIC BOARD · AGUARDANDO</span><button class="btn ghost small" data-go-tab="tactics">Abrir Tactics Studio ↗</button></div>
+          </section>
+          <section class="workspace-panel workspace-results-panel">
+            <div class="workspace-panel-head"><div><small>FIXTURES / MATCH CENTER</small><strong>Últimos resultados</strong></div><button class="text-action" data-go-tab="matches">Ver todos ↗</button></div>
+            <div id="dashboard-recent-matches" class="dashboard-match-list"><div class="match-empty">Os resultados cadastrados aparecem aqui.</div></div>
+            <div class="dashboard-upcoming-head"><span>PRÓXIMO CONFRONTO</span><button class="text-action" data-go-tab="matches">Agenda ↗</button></div>
+            <div id="dashboard-next-match" class="dashboard-next-match"><div class="match-empty">Nenhuma partida agendada.</div></div>
+          </section>
+          <section class="workspace-panel workspace-chart-panel">
+            <div class="workspace-panel-head"><div><small>TEAM PERFORMANCE</small><strong>Campanha do Mystrix</strong></div><span class="match-state">SEASON 2026</span></div>
+            <div id="dashboard-record-chart" class="dashboard-record-chart"><div class="match-empty">Os placares das partidas formam este gráfico.</div></div>
+          </section>
+          <section class="workspace-panel workspace-scorers-panel">
+            <div class="workspace-panel-head"><div><small>PLAYER RANKING</small><strong>Artilharia & assistências</strong></div><button class="text-action" data-go-tab="squad">Elenco ↗</button></div>
+            <div id="dashboard-scorers" class="dashboard-scorers"><div class="match-empty">Estatísticas individuais aparecerão aqui.</div></div>
+          </section>
+          <section class="workspace-panel workspace-roster-panel">
+            <div class="workspace-panel-head"><div><small>SQUAD STATUS</small><strong>Distribuição por posição</strong></div><button class="text-action" data-go-tab="squad">Players ↗</button></div>
+            <div id="dashboard-position-chart" class="dashboard-position-chart"><div class="match-empty">O elenco aparecerá aqui.</div></div>
+          </section>
+        </div>
       </section>
       <section class="coach-view" id="coach-view-applications">
         <div class="coach-header"><div><div class="kicker">RECRUITMENT DESK</div><h1>Fichas recebidas.</h1><p>Veja os comprovantes originais antes de tomar uma decisão.</p></div><button class="btn ghost small" id="refresh-applications">Atualizar fila ↻</button></div>
@@ -447,10 +631,66 @@ button{cursor:pointer}
         <div class="panel panel-pad squad-scroll"><table class="squad-table"><thead><tr><th>Atleta / ID</th><th>Posição</th><th>Camisa</th><th>OVR</th><th>Carta</th><th>Gols / Assists / Jogos</th><th>Status</th><th>Ação</th></tr></thead><tbody id="squad-rows"><tr><td colspan="8">Carregando elenco...</td></tr></tbody></table></div>
       </section>
       <section class="coach-view" id="coach-view-tactics">
-        <div class="coach-header"><div><div class="kicker">TACTICAL BOARD</div><h1>Movimente o jogo.</h1><p>Arraste os atletas pelo campo e publique a formação para todos verem.</p></div><span class="live-tag" id="tactics-save-status"><i></i> PAINEL DO TÉCNICO</span></div>
-        <div class="coach-tactics-grid">
-          <div class="panel panel-pad"><div class="panel-title"><strong>MYX · Board interativo</strong><small>ARRASTE OS ATLETAS</small></div><div class="field-wrap"><div class="field" id="coach-field"><div class="field-line field-center"></div><div class="field-line field-box-top"></div><div class="field-line field-box-bottom"></div><div class="field-line field-small-top"></div><div class="field-line field-small-bottom"></div><div class="field-spot"></div><div class="field-empty" id="coach-field-empty">Aprove atletas para montar o time.</div></div></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;align-items:center"><small id="tactics-last-update" style="color:var(--muted)">Sem alterações recentes.</small><button class="btn small" id="save-tactics">Publicar posicionamento ↗</button></div></div>
-          <div class="panel tactics-controls"><strong style="font-family:'Barlow Condensed';font-size:23px;text-transform:uppercase">Ajustes táticos</strong><label for="formation-select">Formação</label><select id="formation-select"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select><label class="check-row"><input type="checkbox" id="tactics-live"> Publicar como tática ao vivo</label><p>O público acompanha o campo em poucos segundos. As posições são salvas por atleta e continuam iguais após atualizar a página.</p><button class="btn ghost small" id="reset-tactics">Reorganizar por posição</button></div>
+        <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / CREATOR BOARD WORKSPACE</div><h1>Tactics Studio.</h1><p>Monte a formação, desenhe movimentos e organize o plano de jogo do Mystrix.</p></div><span class="live-tag" id="tactics-save-status"><i></i> BOARD EDITOR</span></div>
+        <div class="tactics-topbar">
+          <div class="tactics-mode-group"><button class="tactics-mode active" data-pitch-mode="2d">2D</button><button class="tactics-mode" data-pitch-mode="3d">3D</button></div>
+          <button type="button" class="tactics-toolbar-action" id="toggle-ball">◉ Hide Ball</button>
+          <button type="button" class="tactics-toolbar-action" id="toggle-timeline">▤ Timeline</button>
+          <span class="tactics-topbar-spacer"></span>
+          <span class="tactics-tool-hint" id="active-tool-label">TOOL · SELECT</span>
+          <button type="button" class="btn small" id="save-tactics">Save Board ↗</button>
+        </div>
+        <div class="tactics-studio-grid">
+          <aside class="tactic-left-panel">
+            <div class="tactic-team-switch"><button class="active" type="button" data-tactic-team="home">Home Team</button><button type="button" data-tactic-team="away">Away Team</button></div>
+            <label class="tactic-field-label" for="team-color">Team color</label>
+            <div class="tactic-color-row"><input type="color" id="team-color" value="#12c8f2"><span id="team-color-label">MYX CYAN</span></div>
+            <div class="tactic-control-heading"><span>FORMATION</span><span>⌘</span></div>
+            <select id="formation-select"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select>
+            <label class="tactic-live-check"><input type="checkbox" id="tactics-live"> Publish as live tactic</label>
+            <div class="tactic-control-heading"><span>MYX SQUAD</span><span id="tactic-roster-count">00</span></div>
+            <div class="tactic-roster-list" id="tactics-roster-list"><div class="match-empty">Aprove atletas para montar o campo.</div></div>
+            <button class="btn ghost small tactic-reset" id="reset-tactics">Reorganizar formação</button>
+          </aside>
+          <div class="tactic-canvas-column">
+            <div class="tactic-canvas-topline"><span>MYSTRIX FC <b>VS</b> OPPONENT PLAN</span><span id="tactics-last-update">SEM ALTERAÇÕES RECENTES</span></div>
+            <div class="field-wrap tactic-field-wrap" id="tactic-field-wrap"><div class="field" id="coach-field"><div class="field-line field-center"></div><div class="field-line field-box-top"></div><div class="field-line field-box-bottom"></div><div class="field-line field-small-top"></div><div class="field-line field-small-bottom"></div><div class="field-spot"></div><div class="field-empty" id="coach-field-empty">Aprove atletas para montar o time.</div><div class="tactic-ball-marker" id="tactic-ball-marker"></div><svg id="tactics-drawing-layer" class="tactics-drawing-layer" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-label="Camada de desenhos táticos"></svg></div></div>
+            <div class="tactic-timeline-panel hidden" id="tactic-timeline-panel"><div><strong>TACTICAL TIMELINE</strong><span id="timeline-status">Board atual · 00:00</span></div><input id="timeline-slider" type="range" min="0" max="0" value="0"><button class="btn ghost small" type="button" id="add-timeline-frame">＋ Add keyframe</button></div>
+            <div class="tactic-canvas-footer"><span>DRAG PLAYERS · SELECT A TOOL TO DRAW</span><span id="tactic-drawing-count">0 MARKINGS</span></div>
+          </div>
+          <aside class="tactic-tools-panel">
+            <div class="tactic-tools-title"><strong>Tools</strong><small>Same toolkit for the tactical board.</small></div>
+            <div class="tactic-tool-grid">
+              <button class="tactic-tool active" type="button" data-drawing-tool="select"><b>↖</b><span>Select</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="arrow"><b>➜</b><span>Arrow</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="line"><b>／</b><span>Line</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="circle"><b>◯</b><span>Circle</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="box"><b>▢</b><span>Box</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="zone"><b>▧</b><span>Zone</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="draw"><b>〰</b><span>Draw</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="text"><b>T</b><span>Text</span></button>
+            </div>
+            <div class="tactic-tools-title tactic-color-title"><strong>Marking color</strong></div>
+            <div class="tactic-palette"><button class="active" type="button" data-mark-color="#13c8f4" style="--swatch:#13c8f4"></button><button type="button" data-mark-color="#ff5364" style="--swatch:#ff5364"></button><button type="button" data-mark-color="#38d79b" style="--swatch:#38d79b"></button><button type="button" data-mark-color="#f4c84b" style="--swatch:#f4c84b"></button><button type="button" data-mark-color="#ffffff" style="--swatch:#ffffff"></button></div>
+            <div class="tactic-line-width"><label for="tactic-line-width">Line width</label><select id="tactic-line-width"><option value="2">Thin</option><option value="3" selected>Medium</option><option value="5">Thick</option><option value="7">XL</option></select></div>
+            <button type="button" class="btn ghost small clear-drawings" id="clear-tactic-drawings">Clear drawings</button>
+            <p class="tactic-tools-note">As marcações são salvas junto com a formação no quadro do Mystrix.</p>
+          </aside>
+        </div>
+      </section>
+      <section class="coach-view" id="coach-view-reports">
+        <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / PERFORMANCE DATA</div><h1>Reports & Analytics.</h1><p>Indicadores da equipe, campanha e produção individual registrada pela comissão.</p></div><span class="match-state">DADOS DO MYSTRIX</span></div>
+        <div class="coach-metrics workspace-kpis report-kpis">
+          <div class="metric"><small>Vitórias</small><b id="report-wins">00</b><em>Partidas vencidas</em></div>
+          <div class="metric"><small>Empates</small><b id="report-draws">00</b><em>Partidas empatadas</em></div>
+          <div class="metric"><small>Derrotas</small><b id="report-losses">00</b><em>Partidas perdidas</em></div>
+          <div class="metric"><small>Gols marcados</small><b id="report-goals-for">00</b><em>Placar agregado</em></div>
+          <div class="metric"><small>Gols sofridos</small><b id="report-goals-against">00</b><em>Placar agregado</em></div>
+        </div>
+        <div class="reports-grid">
+          <section class="workspace-panel"><div class="workspace-panel-head"><div><small>PLAYER STATISTICS</small><strong>Top scorers</strong></div><span class="match-state">GOLS / AST</span></div><div id="reports-scorers" class="dashboard-scorers"><div class="match-empty">Sem estatísticas individuais.</div></div></section>
+          <section class="workspace-panel"><div class="workspace-panel-head"><div><small>CLUB RECORD</small><strong>Resultado por partida</strong></div><span class="match-state">SEASON 2026</span></div><div id="reports-matches" class="dashboard-match-list"><div class="match-empty">Sem partidas finalizadas.</div></div></section>
+          <section class="workspace-panel reports-wide"><div class="workspace-panel-head"><div><small>SQUAD PERFORMANCE</small><strong>Desempenho individual</strong></div><button class="text-action" data-go-tab="squad">Editar atletas ↗</button></div><div class="reports-player-table" id="reports-player-table"><div class="match-empty">Os dados dos atletas aparecerão aqui.</div></div></section>
         </div>
       </section>
       <section class="coach-view" id="coach-view-trophies">
