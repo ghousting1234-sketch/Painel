@@ -155,6 +155,64 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(data["tactics"]["formation"], "4-2-3-1")
         self.assertTrue(data["tactics"]["is_live"])
 
+    async def test_match_center_creates_public_fixtures_and_results(self):
+        denied = await self.client.get("/api/coach/matches")
+        self.assertEqual(denied.status, 401)
+        await self.coach_login()
+
+        form = FormData()
+        form.add_field("opponent_name", "Nexus United")
+        form.add_field("match_date", "2026-12-20")
+        form.add_field("competition", "Copa Mystrix")
+        form.add_field("venue", "Arena Azul")
+        form.add_field("status", "scheduled")
+        form.add_field("opponent_photo", PNG, filename="nexus.png", content_type="image/png")
+
+        created = await self.client.post("/api/coach/matches", data=form)
+        self.assertEqual(created.status, 201, await created.text())
+        match_id = (await created.json())["id"]
+
+        coach_list = await self.client.get("/api/coach/matches")
+        self.assertEqual(coach_list.status, 200)
+        matches = await coach_list.json()
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["opponent_name"], "Nexus United")
+        self.assertEqual(matches[0]["status"], "scheduled")
+        self.assertTrue(matches[0]["opponent_image_url"].startswith("/media/opponent/"))
+
+        state_response = await self.client.get("/api/state")
+        state = await state_response.json()
+        self.assertEqual(len(state["matches"]["upcoming"]), 1)
+        self.assertEqual(state["matches"]["upcoming"][0]["opponent_name"], "Nexus United")
+        self.assertEqual(state["matches"]["recent"], [])
+
+        image_response = await self.client.get(matches[0]["opponent_image_url"])
+        self.assertEqual(image_response.status, 200)
+        self.assertEqual(image_response.headers["Content-Type"], "image/png")
+
+        invalid_score = await self.client.patch(
+            f"/api/coach/matches/{match_id}",
+            json={"status": "completed", "score_for": 2},
+        )
+        self.assertEqual(invalid_score.status, 400)
+
+        final = await self.client.patch(
+            f"/api/coach/matches/{match_id}",
+            json={"status": "completed", "score_for": 3, "score_against": 1},
+        )
+        self.assertEqual(final.status, 200, await final.text())
+
+        state = await (await self.client.get("/api/state")).json()
+        self.assertEqual(state["matches"]["upcoming"], [])
+        self.assertEqual(len(state["matches"]["recent"]), 1)
+        self.assertEqual(state["matches"]["recent"][0]["score_for"], 3)
+        self.assertEqual(state["matches"]["recent"][0]["score_against"], 1)
+
+        deleted = await self.client.delete(f"/api/coach/matches/{match_id}")
+        self.assertEqual(deleted.status, 200)
+        state = await (await self.client.get("/api/state")).json()
+        self.assertEqual(state["matches"]["recent"], [])
+
     async def test_coach_login_rate_limits_repeated_failures(self):
         for _ in range(5):
             response = await self.client.post(
