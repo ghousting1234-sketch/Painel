@@ -19,8 +19,38 @@ DB_PATH = os.getenv("MYSTRIX_DB_PATH", "/data/mystrix.sqlite3")
 COACH_PASSWORD = os.getenv("COACH_PASSWORD", "")
 SESSION_SECONDS = 12 * 60 * 60
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
+LOGIN_FAILURE_LIMIT = 5
+LOGIN_WINDOW_SECONDS = 15 * 60
+LOGIN_FAILURES: dict[str, list[float]] = {}
 POSITIONS = {"Goleiro", "Defensor", "Meio-campo", "Atacante"}
 FORMATIONS = {"4-3-3", "4-4-2", "3-5-2", "4-2-3-1"}
+
+
+def login_attempt_key(request: web.Request) -> str:
+    # Railway fornece o IP remoto da conexão ao processo; não confiamos em
+    # X-Forwarded-For enviado pelo próprio cliente.
+    return request.remote or "unknown"
+
+
+def check_login_rate_limit(request: web.Request) -> str:
+    key = login_attempt_key(request)
+    now = time.monotonic()
+    recent = [
+        attempt for attempt in LOGIN_FAILURES.get(key, [])
+        if now - attempt < LOGIN_WINDOW_SECONDS
+    ]
+    LOGIN_FAILURES[key] = recent
+    if len(recent) >= LOGIN_FAILURE_LIMIT:
+        retry_after = max(1, int(LOGIN_WINDOW_SECONDS - (now - recent[0])))
+        raise web.HTTPTooManyRequests(
+            text="Muitas tentativas de acesso. Aguarde alguns minutos e tente novamente.",
+            headers={"Retry-After": str(retry_after)},
+        )
+    return key
+
+
+def record_login_failure(key: str) -> None:
+    LOGIN_FAILURES.setdefault(key, []).append(time.monotonic())
 
 
 def utc_now() -> str:
@@ -230,7 +260,10 @@ async def index_page(request: web.Request) -> web.StreamResponse:
     page = ROOT / "index.html"
     if not page.is_file():
         raise web.HTTPNotFound(text="Site Mystrix FC não encontrado.")
-    return web.FileResponse(page, headers={"Cache-Control": "no-store"})
+    headers = {"Cache-Control": "no-store"}
+    if request.path == "/coach":
+        headers["X-Robots-Tag"] = "noindex, nofollow"
+    return web.FileResponse(page, headers=headers)
 
 
 async def health(request: web.Request) -> web.Response:
@@ -339,10 +372,13 @@ async def coach_login(request: web.Request) -> web.Response:
     check_origin(request)
     if not COACH_PASSWORD:
         raise web.HTTPServiceUnavailable(text="O acesso do técnico ainda não foi configurado.")
+    attempt_key = check_login_rate_limit(request)
     data = await read_json(request)
     password = str(data.get("password", ""))
     if not hmac.compare_digest(password, COACH_PASSWORD):
+        record_login_failure(attempt_key)
         raise web.HTTPUnauthorized(text="Senha incorreta.")
+    LOGIN_FAILURES.pop(attempt_key, None)
     token = secrets.token_urlsafe(40)
     expires_at = int(time.time()) + SESSION_SECONDS
     with database() as conn:
@@ -527,13 +563,19 @@ async def update_player(request: web.Request) -> web.Response:
         updates["secondary_position"] = position
     if "shirt_number" in data:
         raw = data["shirt_number"]
-        number = int(raw) if raw not in (None, "") else None
+        try:
+            number = int(raw) if raw not in (None, "") else None
+        except (TypeError, ValueError):
+            raise web.HTTPBadRequest(text="O número da camisa precisa ser numérico.")
         if number is not None and not 1 <= number <= 99:
             raise web.HTTPBadRequest(text="Camisa inválida.")
         updates["shirt_number"] = number
     if "ovr" in data:
         raw = data["ovr"]
-        rating = int(raw) if raw not in (None, "") else None
+        try:
+            rating = int(raw) if raw not in (None, "") else None
+        except (TypeError, ValueError):
+            raise web.HTTPBadRequest(text="O OVR precisa ser numérico.")
         if rating is not None and not 1 <= rating <= 99:
             raise web.HTTPBadRequest(text="OVR inválido.")
         updates["ovr"] = rating
@@ -626,9 +668,22 @@ async def player_skin(request: web.Request) -> web.Response:
     )
 
 
+@web.middleware
+async def security_headers(request: web.Request, handler) -> web.StreamResponse:
+    response = await handler(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()",
+    )
+    return response
+
+
 def create_app() -> web.Application:
     initialize_database()
-    app = web.Application(client_max_size=12 * 1024 * 1024)
+    app = web.Application(client_max_size=12 * 1024 * 1024, middlewares=[security_headers])
     app.router.add_get("/healthz", health)
     app.router.add_get("/", index_page)
     app.router.add_get("/coach", index_page)
