@@ -102,6 +102,11 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(players), 1)
         self.assertEqual(players[0]["display_name"], "Rookie MYX")
         self.assertEqual(players[0]["ovr"], 84)
+        self.assertIn("joined_at", players[0])
+        self.assertTrue(players[0]["skin_url"].startswith("/media/player/"))
+        self.assertNotIn("discord_handle", players[0])
+        self.assertNotIn("experience", players[0])
+        self.assertNotIn("motivation", players[0])
 
         invalid_update = await self.client.patch(
             "/api/coach/players/" + str(players[0]["id"]),
