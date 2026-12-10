@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 500" role="img" aria-labelledby="title">
+<title id="title">Escudo Mystrix FC</title>
+<defs>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset=".28" stop-color="#7993aa"/><stop offset=".55" stop-color="#f7ffff"/><stop offset="1" stop-color="#6a829d"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#88f4ff"/><stop offset=".4" stop-color="#14c9f4"/><stop offset="1" stop-color="#266bdf"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#142d49"/><stop offset=".6" stop-color="#081524"/><stop offset="1" stop-color="#030811"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M210 8 246 52 284 32 295 86 362 72 342 145 397 176 379 326 349 388 210 481 71 388 41 326 23 176 78 145 58 72 125 86 136 32 174 52Z" fill="#03101c" stroke="url(#cyan)" stroke-width="7"/>
+<path d="M210 24 251 70 286 53 301 105 363 94 348 158 380 181 363 317 337 371 210 459 83 371 57 317 40 181 72 158 57 94 119 105 134 53 169 70Z" fill="url(#dark)" stroke="url(#rim)" stroke-width="5"/>
+<path d="M210 52 227 82 210 103 193 82Z" fill="url(#cyan)" filter="url(#glow)"/>
+<path d="M135 145 153 91 176 128 210 112 244 128 267 91 285 145" fill="none" stroke="url(#rim)" stroke-width="10" stroke-linejoin="round"/>
+<ellipse cx="210" cy="219" rx="151" ry="61" transform="rotate(-20 210 219)" fill="none" stroke="url(#cyan)" stroke-width="7" filter="url(#glow)"/>
+<path d="M105 313 105 176 160 176 210 231 260 176 315 176 315 313 264 313 264 245 210 292 156 245 156 313Z" fill="url(#rim)" stroke="#03101c" stroke-width="6" stroke-linejoin="round"/>
+<path d="M114 316 114 185 154 185 210 246 266 185 306 185 306 316" fill="none" stroke="url(#cyan)" stroke-width="4"/>
+<path d="M42 320 378 320 359 367 210 389 61 367Z" fill="#061321" stroke="url(#cyan)" stroke-width="5"/>
+<text x="210" y="354" fill="#edf8ff" font-family="Arial,sans-serif" font-size="30" font-weight="900" letter-spacing="2" text-anchor="middle">MYSTRIX FC</text>
+<path d="M112 399 156 426 210 449 264 426 308 399" fill="none" stroke="url(#cyan)" stroke-width="10"/>
+<circle cx="210" cy="411" r="32" fill="#eaf5ff" stroke="#07111f" stroke-width="7"/>
+<path d="m210 387 12 9-4 14h-16l-4-14Zm-25 26 13-3 8 12-9 12-12-5Zm49 0-13-3-8 12 9 12 12-5Zm-24 31-8-10 8-9 8 9Z" fill="#07111f"/>
+<path d="M210 383v-16m-10 0h20" stroke="url(#cyan)" stroke-width="4" stroke-linecap="round"/>
+</svg>

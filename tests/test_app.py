@@ -1,0 +1,155 @@
+import asyncio
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from aiohttp import FormData
+from aiohttp.test_utils import TestClient, TestServer
+
+TEMP_DB = tempfile.mktemp(prefix="mystrix-ci-", suffix=".sqlite3")
+os.environ["MYSTRIX_DB_PATH"] = TEMP_DB
+os.environ["COACH_PASSWORD"] = "CI-coach-passphrase-48"
+
+import app as myx
+
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+
+
+class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        myx.DB_PATH = TEMP_DB
+        self.client = TestClient(TestServer(await myx.create_app()))
+        await self.client.start_server()
+
+    async def asyncTearDown(self):
+        await self.client.close()
+        Path(TEMP_DB).unlink(missing_ok=True)
+        Path(TEMP_DB + "-wal").unlink(missing_ok=True)
+        Path(TEMP_DB + "-shm").unlink(missing_ok=True)
+
+    async def coach_login(self):
+        response = await self.client.post(
+            "/api/coach/login", json={"password": "CI-coach-passphrase-48"}
+        )
+        self.assertEqual(response.status, 200, await response.text())
+        return response
+
+    async def test_public_pages_and_health(self):
+        health = await self.client.get("/healthz")
+        self.assertEqual(health.status, 200)
+        state = await self.client.get("/api/state")
+        payload = await state.json()
+        self.assertEqual(payload["club"]["name"], "Mystrix FC")
+        self.assertEqual(payload["tactics"]["formation"], "4-3-3")
+        self.assertEqual(payload["players"], [])
+        page = await self.client.get("/")
+        self.assertEqual(page.status, 200)
+        self.assertIn("MYSTRIX FC", await page.text())
+        coach = await self.client.get("/coach")
+        self.assertEqual(coach.status, 200)
+
+    async def test_application_requires_both_images_and_private_coach_review(self):
+        form = FormData()
+        form.add_field("display_name", "Rookie MYX")
+        form.add_field("roblox_username", "rookie_myx_ci")
+        form.add_field("discord_handle", "@rookie-ci")
+        form.add_field("primary_position", "Atacante")
+        form.add_field("secondary_position", "Meio-campo")
+        form.add_field("preferred_foot", "Direito")
+        form.add_field("preferred_number", "9")
+        form.add_field("experience", "Atacante móvel")
+        form.add_field("availability", "Sábado e domingo à tarde")
+        form.add_field("motivation", "Quero jogar em equipe.")
+        form.add_field("card_photo", PNG, filename="ovr.png", content_type="image/png")
+        form.add_field("skin_photo", PNG, filename="skin.png", content_type="image/png")
+
+        denied = await self.client.get("/api/coach/applications")
+        self.assertEqual(denied.status, 401)
+
+        submitted = await self.client.post("/api/applications", data=form)
+        self.assertEqual(submitted.status, 201, await submitted.text())
+        submission = await submitted.json()
+        self.assertTrue(submission["protocol"].startswith("MYX-"))
+
+        await self.coach_login()
+        queue = await self.client.get("/api/coach/applications")
+        self.assertEqual(queue.status, 200)
+        applications = await queue.json()
+        self.assertEqual(len(applications), 1)
+        application = applications[0]
+        card = await self.client.get(application["card_url"])
+        skin = await self.client.get(application["skin_url"])
+        self.assertEqual(card.status, 200)
+        self.assertEqual(skin.status, 200)
+        self.assertEqual(card.headers["Content-Type"], "image/png")
+
+        approved = await self.client.post(
+            "/api/coach/applications/" + str(application["id"]) + "/decision",
+            json={"decision": "approved", "shirt_number": 9, "ovr": 84},
+        )
+        self.assertEqual(approved.status, 200, await approved.text())
+        state = await self.client.get("/api/state")
+        players = (await state.json())["players"]
+        self.assertEqual(len(players), 1)
+        self.assertEqual(players[0]["display_name"], "Rookie MYX")
+        self.assertEqual(players[0]["ovr"], 84)
+
+        public_skin = await self.client.get(players[0]["skin_url"])
+        self.assertEqual(public_skin.status, 200)
+
+        duplicate = FormData()
+        for key, value in {
+            "display_name":"Rookie MYX 2",
+            "roblox_username":"ROOKIE_MYX_CI",
+            "discord_handle":"@other",
+            "primary_position":"Atacante",
+            "preferred_foot":"Direito",
+            "availability":"Sábado",
+            "motivation":"Mais uma ficha.",
+        }.items():
+            duplicate.add_field(key, value)
+        duplicate.add_field("card_photo", PNG, filename="ovr.png", content_type="image/png")
+        duplicate.add_field("skin_photo", PNG, filename="skin.png", content_type="image/png")
+        repeated = await self.client.post("/api/applications", data=duplicate)
+        self.assertEqual(repeated.status, 409)
+
+    async def test_tactical_board_is_coach_only_and_publicly_synced(self):
+        denied = await self.client.post(
+            "/api/coach/tactics",
+            json={"formation":"4-4-2","is_live":True,"positions":[]},
+        )
+        self.assertEqual(denied.status, 401)
+        await self.coach_login()
+        response = await self.client.post(
+            "/api/coach/tactics",
+            json={"formation":"4-2-3-1","is_live":True,"positions":[]},
+        )
+        self.assertEqual(response.status, 200, await response.text())
+        state = await self.client.get("/api/state")
+        data = await state.json()
+        self.assertEqual(data["tactics"]["formation"], "4-2-3-1")
+        self.assertTrue(data["tactics"]["is_live"])
+
+    async def test_invalid_image_is_rejected(self):
+        form = FormData()
+        fields = {
+            "display_name":"Wrong Image",
+            "roblox_username":"wrong-image-ci",
+            "discord_handle":"@test",
+            "primary_position":"Defensor",
+            "preferred_foot":"Esquerdo",
+            "availability":"Domingo",
+            "motivation":"Quero testar.",
+        }
+        for key,value in fields.items():
+            form.add_field(key,value)
+        form.add_field("card_photo",b"<html>not an image</html>",filename="bad.png",content_type="image/png")
+        form.add_field("skin_photo",PNG,filename="skin.png",content_type="image/png")
+        response = await self.client.post("/api/applications",data=form)
+        self.assertEqual(response.status, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,43 @@
+name: Mystrix FC checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Compile backend
+        run: python -m py_compile app.py
+      - name: Test backend workflows
+        run: python -m unittest discover -s tests -v
+      - name: Check browser script syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert scripts, "index.html has no inline application script"
+          Path("/tmp/mystrix-inline.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/mystrix-inline.js
+      - name: Check required club-only experience
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          app = Path("app.py").read_text(encoding="utf-8")
+          for needle in ("BUILT TO", "Tática ao vivo", "Ficha de atleta", "Foto da carta com OVR", "Print da skin no jogo", "Área do técnico"):
+              assert needle in html, needle
+          for needle in ("coach_applications", "decide_application", "coach_tactics", "player_skin", "require_coach"):
+              assert needle in app, needle
+          assert "FRS" not in html and "federação" not in html.casefold()
+          PY

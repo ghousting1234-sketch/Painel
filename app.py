@@ -1,0 +1,658 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import sqlite3
+import time
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from aiohttp import web
+
+ROOT = Path(__file__).resolve().parent
+DB_PATH = os.getenv("MYSTRIX_DB_PATH", "/data/mystrix.sqlite3")
+COACH_PASSWORD = os.getenv("COACH_PASSWORD", "")
+SESSION_SECONDS = 12 * 60 * 60
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+POSITIONS = {"Goleiro", "Defensor", "Meio-campo", "Atacante"}
+FORMATIONS = {"4-3-3", "4-4-2", "3-5-2", "4-2-3-1"}
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+@contextmanager
+def database():
+    path = Path(DB_PATH)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(path), timeout=20)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute("PRAGMA busy_timeout=20000")
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def initialize_database() -> None:
+    with database() as conn:
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS applications (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                display_name TEXT NOT NULL,
+                roblox_username TEXT NOT NULL,
+                discord_handle TEXT NOT NULL,
+                primary_position TEXT NOT NULL,
+                secondary_position TEXT NOT NULL DEFAULT '',
+                preferred_foot TEXT NOT NULL,
+                preferred_number INTEGER,
+                experience TEXT NOT NULL,
+                availability TEXT NOT NULL,
+                motivation TEXT NOT NULL,
+                card_data BLOB NOT NULL,
+                card_mime TEXT NOT NULL,
+                skin_data BLOB NOT NULL,
+                skin_mime TEXT NOT NULL,
+                review_note TEXT NOT NULL DEFAULT ''
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_applications_status
+                ON applications(status, created_at);
+
+            CREATE TABLE IF NOT EXISTS players (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                application_id INTEGER UNIQUE,
+                display_name TEXT NOT NULL,
+                roblox_username TEXT NOT NULL,
+                primary_position TEXT NOT NULL,
+                secondary_position TEXT NOT NULL DEFAULT '',
+                preferred_foot TEXT NOT NULL DEFAULT '',
+                shirt_number INTEGER,
+                ovr INTEGER,
+                status TEXT NOT NULL DEFAULT 'active',
+                skin_data BLOB NOT NULL,
+                skin_mime TEXT NOT NULL,
+                x REAL NOT NULL DEFAULT 50,
+                y REAL NOT NULL DEFAULT 50,
+                joined_at TEXT NOT NULL,
+                FOREIGN KEY(application_id) REFERENCES applications(id)
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_players_status
+                ON players(status, primary_position);
+
+            CREATE TABLE IF NOT EXISTS tactics (
+                id INTEGER PRIMARY KEY CHECK(id=1),
+                formation TEXT NOT NULL DEFAULT '4-3-3',
+                is_live INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS coach_sessions (
+                token_hash TEXT PRIMARY KEY,
+                expires_at INTEGER NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            """
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO tactics(id, formation, is_live, updated_at) VALUES(1, '4-3-3', 0, ?)",
+            (utc_now(),),
+        )
+
+
+def json_response(payload: dict, status: int = 200) -> web.Response:
+    return web.json_response(payload, status=status, headers={"Cache-Control": "no-store"})
+
+
+def check_origin(request: web.Request) -> None:
+    origin = request.headers.get("Origin")
+    if not origin:
+        return
+    parsed = urlsplit(origin)
+    forwarded_host = request.headers.get("X-Forwarded-Host", request.host).split(",")[0].strip()
+    if parsed.netloc.casefold() != forwarded_host.casefold():
+        raise web.HTTPForbidden(text="Origem não autorizada.")
+
+
+async def read_json(request: web.Request) -> dict:
+    try:
+        data = await request.json()
+    except (ValueError, TypeError):
+        raise web.HTTPBadRequest(text="Envie um objeto JSON válido.")
+    if not isinstance(data, dict):
+        raise web.HTTPBadRequest(text="Os dados enviados precisam ser um objeto.")
+    return data
+
+
+def safe_text(value: object, limit: int, field: str, required: bool = False) -> str:
+    text = " ".join(str(value or "").split()).strip()
+    if required and not text:
+        raise web.HTTPBadRequest(text=f"Preencha o campo {field}.")
+    if len(text) > limit:
+        raise web.HTTPBadRequest(text=f"O campo {field} passou do limite de {limit} caracteres.")
+    return text
+
+
+def image_mime(data: bytes) -> str:
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    raise web.HTTPBadRequest(text="Use uma imagem PNG, JPG ou WEBP válida.")
+
+
+async def read_image(part, field_name: str) -> tuple[bytes, str]:
+    if part is None or not part.filename:
+        raise web.HTTPBadRequest(text=f"Envie a imagem: {field_name}.")
+    data = await part.read(decode=False)
+    if not data:
+        raise web.HTTPBadRequest(text=f"A imagem {field_name} está vazia.")
+    if len(data) > MAX_IMAGE_BYTES:
+        raise web.HTTPRequestEntityTooLarge(
+            max_size=MAX_IMAGE_BYTES, actual_size=len(data)
+        )
+    return data, image_mime(data)
+
+
+def sha_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+async def require_coach(request: web.Request) -> None:
+    token = request.cookies.get("mystrix_coach", "")
+    if not token:
+        raise web.HTTPUnauthorized(text="Entre no painel do técnico.")
+    with database() as conn:
+        row = conn.execute(
+            "SELECT expires_at FROM coach_sessions WHERE token_hash=?",
+            (sha_token(token),),
+        ).fetchone()
+        if not row or int(row["expires_at"]) < int(time.time()):
+            if row:
+                conn.execute("DELETE FROM coach_sessions WHERE token_hash=?", (sha_token(token),))
+            raise web.HTTPUnauthorized(text="Sua sessão do técnico expirou. Entre novamente.")
+
+
+def default_coordinates(position: str, order: int = 0) -> tuple[float, float]:
+    patterns = {
+        "Goleiro": [(50, 91)],
+        "Defensor": [(20, 73), (40, 73), (60, 73), (80, 73)],
+        "Meio-campo": [(25, 51), (50, 51), (75, 51), (38, 43), (62, 43)],
+        "Atacante": [(25, 25), (50, 21), (75, 25), (39, 29), (61, 29)],
+    }
+    points = patterns.get(position, patterns["Meio-campo"])
+    return points[order % len(points)]
+
+
+def public_players(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute(
+        """SELECT id,display_name,roblox_username,primary_position,secondary_position,
+                  shirt_number,ovr,x,y,joined_at
+           FROM players WHERE status='active'
+           ORDER BY COALESCE(shirt_number,999),display_name COLLATE NOCASE"""
+    ).fetchall()
+    return [
+        {
+            "id": int(row["id"]),
+            "display_name": row["display_name"],
+            "roblox_username": row["roblox_username"],
+            "primary_position": row["primary_position"],
+            "secondary_position": row["secondary_position"],
+            "shirt_number": row["shirt_number"],
+            "ovr": row["ovr"],
+            "x": float(row["x"]),
+            "y": float(row["y"]),
+            "skin_url": f"/media/player/{int(row['id'])}",
+        }
+        for row in rows
+    ]
+
+
+async def index_page(request: web.Request) -> web.StreamResponse:
+    page = ROOT / "index.html"
+    if not page.is_file():
+        raise web.HTTPNotFound(text="Site Mystrix FC não encontrado.")
+    return web.FileResponse(page, headers={"Cache-Control": "no-store"})
+
+
+async def health(request: web.Request) -> web.Response:
+    return json_response({"ok": True, "club": "Mystrix FC", "time": utc_now()})
+
+
+async def public_state(request: web.Request) -> web.Response:
+    with database() as conn:
+        players = public_players(conn)
+        tactics = conn.execute(
+            "SELECT formation,is_live,updated_at FROM tactics WHERE id=1"
+        ).fetchone()
+    return json_response({
+        "club": {
+            "name": "Mystrix FC",
+            "short_name": "MYX",
+            "colors": ["#07111f", "#11c8f5", "#d7e3f2"],
+        },
+        "players": players,
+        "tactics": {
+            "formation": tactics["formation"] if tactics else "4-3-3",
+            "is_live": bool(tactics["is_live"]) if tactics else False,
+            "updated_at": tactics["updated_at"] if tactics else utc_now(),
+        },
+        "stats": {"players": len(players)},
+    })
+
+
+async def submit_application(request: web.Request) -> web.Response:
+    check_origin(request)
+    reader = await request.multipart()
+    fields: dict[str, str] = {}
+    uploads: dict[str, tuple[bytes, str]] = {}
+
+    async for part in reader:
+        if part.name in {"card_photo", "skin_photo"}:
+            uploads[part.name] = await read_image(
+                part,
+                "foto da carta OVR" if part.name == "card_photo" else "print da skin no jogo",
+            )
+        else:
+            fields[part.name] = (await part.text()).strip()
+
+    display_name = safe_text(fields.get("display_name"), 40, "nick do jogador", True)
+    roblox_username = safe_text(fields.get("roblox_username"), 40, "usuário Roblox", True)
+    discord_handle = safe_text(fields.get("discord_handle"), 60, "contato Discord", True)
+    primary_position = safe_text(fields.get("primary_position"), 30, "posição principal", True)
+    secondary_position = safe_text(fields.get("secondary_position"), 30, "posição secundária")
+    preferred_foot = safe_text(fields.get("preferred_foot"), 20, "pé preferido", True)
+    experience = safe_text(fields.get("experience"), 500, "experiência")
+    availability = safe_text(fields.get("availability"), 300, "disponibilidade", True)
+    motivation = safe_text(fields.get("motivation"), 800, "apresentação", True)
+
+    if primary_position not in POSITIONS:
+        raise web.HTTPBadRequest(text="Escolha uma posição principal válida.")
+    if secondary_position and secondary_position not in POSITIONS:
+        raise web.HTTPBadRequest(text="Escolha uma posição secundária válida.")
+    if preferred_foot not in {"Direito", "Esquerdo", "Ambidestro"}:
+        raise web.HTTPBadRequest(text="Escolha o pé preferido.")
+    if "card_photo" not in uploads or "skin_photo" not in uploads:
+        raise web.HTTPBadRequest(text="A ficha precisa das duas imagens: carta OVR e skin no jogo.")
+
+    try:
+        preferred_number = int(fields.get("preferred_number") or 0)
+    except ValueError:
+        raise web.HTTPBadRequest(text="O número preferido precisa ser numérico.")
+    if preferred_number and not 1 <= preferred_number <= 99:
+        raise web.HTTPBadRequest(text="O número preferido precisa ficar entre 1 e 99.")
+
+    with database() as conn:
+        duplicate = conn.execute(
+            """SELECT 1 FROM applications
+               WHERE lower(roblox_username)=lower(?) AND status IN ('pending','approved')
+               UNION SELECT 1 FROM players
+               WHERE lower(roblox_username)=lower(?) AND status='active'
+               LIMIT 1""",
+            (roblox_username, roblox_username),
+        ).fetchone()
+        if duplicate:
+            raise web.HTTPConflict(text="Esse usuário Roblox já possui ficha enviada ou cadastro no elenco.")
+        card_data, card_mime = uploads["card_photo"]
+        skin_data, skin_mime = uploads["skin_photo"]
+        cur = conn.execute(
+            """INSERT INTO applications
+               (created_at,status,display_name,roblox_username,discord_handle,
+                primary_position,secondary_position,preferred_foot,preferred_number,
+                experience,availability,motivation,card_data,card_mime,skin_data,skin_mime)
+               VALUES(?, 'pending', ?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                utc_now(), display_name, roblox_username, discord_handle,
+                primary_position, secondary_position, preferred_foot,
+                preferred_number or None, experience, availability, motivation,
+                sqlite3.Binary(card_data), card_mime, sqlite3.Binary(skin_data), skin_mime,
+            ),
+        )
+        application_id = int(cur.lastrowid)
+    return json_response({
+        "submitted": True,
+        "application_id": application_id,
+        "protocol": "MYX-" + str(application_id).zfill(5),
+        "message": "Ficha enviada. O técnico vai conferir sua carta e sua skin antes de decidir.",
+    }, status=201)
+
+
+async def coach_login(request: web.Request) -> web.Response:
+    check_origin(request)
+    if not COACH_PASSWORD:
+        raise web.HTTPServiceUnavailable(text="O acesso do técnico ainda não foi configurado.")
+    data = await read_json(request)
+    password = str(data.get("password", ""))
+    if not hmac.compare_digest(password, COACH_PASSWORD):
+        raise web.HTTPUnauthorized(text="Senha incorreta.")
+    token = secrets.token_urlsafe(40)
+    expires_at = int(time.time()) + SESSION_SECONDS
+    with database() as conn:
+        conn.execute(
+            "INSERT INTO coach_sessions(token_hash,expires_at,created_at) VALUES(?,?,?)",
+            (sha_token(token), expires_at, utc_now()),
+        )
+    secure_cookie = request.secure or request.headers.get("X-Forwarded-Proto", "").casefold() == "https"
+    response = json_response({"authenticated": True, "expires_at": expires_at})
+    response.set_cookie(
+        "mystrix_coach", token, max_age=SESSION_SECONDS, httponly=True,
+        secure=secure_cookie, samesite="Strict", path="/",
+    )
+    return response
+
+
+async def coach_logout(request: web.Request) -> web.Response:
+    check_origin(request)
+    token = request.cookies.get("mystrix_coach", "")
+    if token:
+        with database() as conn:
+            conn.execute("DELETE FROM coach_sessions WHERE token_hash=?", (sha_token(token),))
+    response = json_response({"logged_out": True})
+    response.del_cookie("mystrix_coach", path="/")
+    return response
+
+
+async def coach_me(request: web.Request) -> web.Response:
+    await require_coach(request)
+    return json_response({"authenticated": True, "role": "coach"})
+
+
+async def coach_applications(request: web.Request) -> web.Response:
+    await require_coach(request)
+    with database() as conn:
+        rows = conn.execute(
+            """SELECT id,created_at,display_name,roblox_username,discord_handle,
+                      primary_position,secondary_position,preferred_foot,preferred_number,
+                      experience,availability,motivation
+               FROM applications WHERE status='pending'
+               ORDER BY created_at ASC,id ASC LIMIT 100"""
+        ).fetchall()
+    return json_response([
+        {
+            "id": int(row["id"]),
+            "protocol": "MYX-" + str(int(row["id"])).zfill(5),
+            "created_at": row["created_at"],
+            "display_name": row["display_name"],
+            "roblox_username": row["roblox_username"],
+            "discord_handle": row["discord_handle"],
+            "primary_position": row["primary_position"],
+            "secondary_position": row["secondary_position"],
+            "preferred_foot": row["preferred_foot"],
+            "preferred_number": row["preferred_number"],
+            "experience": row["experience"],
+            "availability": row["availability"],
+            "motivation": row["motivation"],
+            "card_url": f"/api/coach/applications/{int(row['id'])}/card",
+            "skin_url": f"/api/coach/applications/{int(row['id'])}/skin",
+        }
+        for row in rows
+    ])
+
+
+async def application_image(request: web.Request) -> web.Response:
+    await require_coach(request)
+    try:
+        application_id = int(request.match_info["application_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Ficha inválida.")
+    kind = request.match_info["kind"]
+    column = "card_data" if kind == "card" else "skin_data"
+    mime_column = "card_mime" if kind == "card" else "skin_mime"
+    if kind not in {"card", "skin"}:
+        raise web.HTTPNotFound()
+    with database() as conn:
+        row = conn.execute(
+            f"SELECT {column} AS data,{mime_column} AS mime FROM applications WHERE id=?",
+            (application_id,),
+        ).fetchone()
+    if not row:
+        raise web.HTTPNotFound(text="Imagem da ficha não encontrada.")
+    return web.Response(
+        body=bytes(row["data"]), content_type=row["mime"],
+        headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+async def decide_application(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        application_id = int(request.match_info["application_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Ficha inválida.")
+    data = await read_json(request)
+    decision = str(data.get("decision", "")).casefold()
+    if decision not in {"approved", "rejected"}:
+        raise web.HTTPBadRequest(text="Escolha aprovar ou rejeitar.")
+    review_note = safe_text(data.get("review_note"), 400, "observação")
+    shirt_number = data.get("shirt_number")
+    ovr = data.get("ovr")
+    try:
+        shirt_number = int(shirt_number) if shirt_number not in (None, "") else None
+        ovr = int(ovr) if ovr not in (None, "") else None
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Número da camisa e OVR precisam ser números.")
+    if shirt_number is not None and not 1 <= shirt_number <= 99:
+        raise web.HTTPBadRequest(text="A camisa precisa ficar entre 1 e 99.")
+    if ovr is not None and not 1 <= ovr <= 99:
+        raise web.HTTPBadRequest(text="O OVR manual precisa ficar entre 1 e 99.")
+
+    with database() as conn:
+        row = conn.execute(
+            "SELECT * FROM applications WHERE id=? AND status='pending'",
+            (application_id,),
+        ).fetchone()
+        if not row:
+            raise web.HTTPConflict(text="Essa ficha já foi analisada ou não existe.")
+        if decision == "approved":
+            count = conn.execute(
+                "SELECT COUNT(*) FROM players WHERE status='active' AND primary_position=?",
+                (row["primary_position"],),
+            ).fetchone()[0]
+            x, y = default_coordinates(row["primary_position"], int(count))
+            conn.execute(
+                """INSERT INTO players
+                   (application_id,display_name,roblox_username,primary_position,
+                    secondary_position,preferred_foot,shirt_number,ovr,status,
+                    skin_data,skin_mime,x,y,joined_at)
+                   VALUES(?,?,?,?,?,?,?,?, 'active',?,?,?,?,?)""",
+                (
+                    application_id, row["display_name"], row["roblox_username"],
+                    row["primary_position"], row["secondary_position"], row["preferred_foot"],
+                    shirt_number or row["preferred_number"], ovr,
+                    sqlite3.Binary(row["skin_data"]), row["skin_mime"], x, y, utc_now(),
+                ),
+            )
+        conn.execute(
+            "UPDATE applications SET status=?,review_note=? WHERE id=? AND status='pending'",
+            (decision, review_note, application_id),
+        )
+    return json_response({
+        "id": application_id,
+        "decision": decision,
+        "message": "Atleta aprovado e adicionado ao elenco." if decision == "approved" else "Ficha recusada e arquivada.",
+    })
+
+
+async def coach_squad(request: web.Request) -> web.Response:
+    await require_coach(request)
+    with database() as conn:
+        rows = conn.execute(
+            """SELECT id,display_name,roblox_username,primary_position,secondary_position,
+                      preferred_foot,shirt_number,ovr,status,x,y
+               FROM players ORDER BY status DESC,COALESCE(shirt_number,999),display_name COLLATE NOCASE"""
+        ).fetchall()
+    return json_response([
+        {**dict(row), "id": int(row["id"]), "skin_url": f"/media/player/{int(row['id'])}"}
+        for row in rows
+    ])
+
+
+async def update_player(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        player_id = int(request.match_info["player_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Atleta inválido.")
+    data = await read_json(request)
+    updates: dict[str, object] = {}
+    if "primary_position" in data:
+        position = safe_text(data["primary_position"], 30, "posição", True)
+        if position not in POSITIONS:
+            raise web.HTTPBadRequest(text="Posição inválida.")
+        updates["primary_position"] = position
+    if "secondary_position" in data:
+        position = safe_text(data["secondary_position"], 30, "posição secundária")
+        if position and position not in POSITIONS:
+            raise web.HTTPBadRequest(text="Posição secundária inválida.")
+        updates["secondary_position"] = position
+    if "shirt_number" in data:
+        raw = data["shirt_number"]
+        number = int(raw) if raw not in (None, "") else None
+        if number is not None and not 1 <= number <= 99:
+            raise web.HTTPBadRequest(text="Camisa inválida.")
+        updates["shirt_number"] = number
+    if "ovr" in data:
+        raw = data["ovr"]
+        rating = int(raw) if raw not in (None, "") else None
+        if rating is not None and not 1 <= rating <= 99:
+            raise web.HTTPBadRequest(text="OVR inválido.")
+        updates["ovr"] = rating
+    if "status" in data:
+        status = str(data["status"])
+        if status not in {"active", "inactive"}:
+            raise web.HTTPBadRequest(text="Situação inválida.")
+        updates["status"] = status
+    if not updates:
+        raise web.HTTPBadRequest(text="Nenhuma alteração informada.")
+    with database() as conn:
+        row = conn.execute("SELECT id FROM players WHERE id=?", (player_id,)).fetchone()
+        if not row:
+            raise web.HTTPNotFound(text="Atleta não encontrado.")
+        assignments = ",".join(f"{column}=?" for column in updates)
+        conn.execute(
+            f"UPDATE players SET {assignments} WHERE id=?",
+            (*updates.values(), player_id),
+        )
+    return json_response({"id": player_id, "updated": list(updates)})
+
+
+async def coach_tactics(request: web.Request) -> web.Response:
+    await require_coach(request)
+    if request.method == "GET":
+        with database() as conn:
+            row = conn.execute(
+                "SELECT formation,is_live,updated_at FROM tactics WHERE id=1"
+            ).fetchone()
+            players = public_players(conn)
+        return json_response({
+            "formation": row["formation"],
+            "is_live": bool(row["is_live"]),
+            "updated_at": row["updated_at"],
+            "players": players,
+        })
+
+    check_origin(request)
+    data = await read_json(request)
+    formation = str(data.get("formation", "4-3-3"))
+    if formation not in FORMATIONS:
+        raise web.HTTPBadRequest(text="Formação não suportada.")
+    is_live = bool(data.get("is_live", False))
+    positions = data.get("positions", [])
+    if not isinstance(positions, list) or len(positions) > 40:
+        raise web.HTTPBadRequest(text="Lista de posições inválida.")
+    with database() as conn:
+        valid_ids = {
+            int(row["id"]) for row in conn.execute(
+                "SELECT id FROM players WHERE status='active'"
+            ).fetchall()
+        }
+        for item in positions:
+            if not isinstance(item, dict):
+                raise web.HTTPBadRequest(text="Posição inválida.")
+            try:
+                player_id = int(item["id"])
+                x = float(item["x"])
+                y = float(item["y"])
+            except (KeyError, TypeError, ValueError):
+                raise web.HTTPBadRequest(text="Coordenadas da tática inválidas.")
+            if player_id not in valid_ids or not (3 <= x <= 97 and 3 <= y <= 97):
+                raise web.HTTPBadRequest(text="Atleta ou coordenada fora do campo.")
+            conn.execute(
+                "UPDATE players SET x=?,y=? WHERE id=? AND status='active'",
+                (x, y, player_id),
+            )
+        conn.execute(
+            "UPDATE tactics SET formation=?,is_live=?,updated_at=? WHERE id=1",
+            (formation, 1 if is_live else 0, utc_now()),
+        )
+    return json_response({"saved": True, "formation": formation, "is_live": is_live})
+
+
+async def player_skin(request: web.Request) -> web.Response:
+    try:
+        player_id = int(request.match_info["player_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Atleta inválido.")
+    with database() as conn:
+        row = conn.execute(
+            "SELECT skin_data,skin_mime FROM players WHERE id=? AND status='active'",
+            (player_id,),
+        ).fetchone()
+    if not row:
+        raise web.HTTPNotFound()
+    return web.Response(
+        body=bytes(row["skin_data"]), content_type=row["skin_mime"],
+        headers={"Cache-Control": "public, max-age=120", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+async def create_app() -> web.Application:
+    initialize_database()
+    app = web.Application(client_max_size=12 * 1024 * 1024)
+    app.router.add_get("/healthz", health)
+    app.router.add_get("/", index_page)
+    app.router.add_get("/coach", index_page)
+    app.router.add_get("/api/state", public_state)
+    app.router.add_post("/api/applications", submit_application)
+    app.router.add_post("/api/coach/login", coach_login)
+    app.router.add_post("/api/coach/logout", coach_logout)
+    app.router.add_get("/api/coach/me", coach_me)
+    app.router.add_get("/api/coach/applications", coach_applications)
+    app.router.add_get("/api/coach/applications/{application_id}/image/{kind}", application_image)
+    app.router.add_post("/api/coach/applications/{application_id}/decision", decide_application)
+    app.router.add_get("/api/coach/squad", coach_squad)
+    app.router.add_patch("/api/coach/players/{player_id}", update_player)
+    app.router.add_route("GET", "/api/coach/tactics", coach_tactics)
+    app.router.add_route("POST", "/api/coach/tactics", coach_tactics)
+    app.router.add_get("/media/player/{player_id}", player_skin)
+    app.router.add_static("/assets", ROOT / "assets", show_index=False)
+    return app
+
+
+if __name__ == "__main__":
+    web.run_app(
+        create_app(),
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", "8080")),
+        access_log=None,
+    )
