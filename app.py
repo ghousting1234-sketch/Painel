@@ -24,6 +24,7 @@ LOGIN_WINDOW_SECONDS = 15 * 60
 LOGIN_FAILURES: dict[str, list[float]] = {}
 POSITIONS = {"Goleiro", "Defensor", "Meio-campo", "Atacante"}
 FORMATIONS = {"4-3-3", "4-4-2", "3-5-2", "4-2-3-1"}
+MATCH_STATUSES = {"scheduled", "completed", "cancelled"}
 
 
 def login_attempt_key(request: web.Request) -> str:
@@ -138,6 +139,24 @@ def initialize_database() -> None:
                 expires_at INTEGER NOT NULL,
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS matches (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                opponent_name TEXT NOT NULL,
+                opponent_image BLOB,
+                opponent_image_mime TEXT NOT NULL DEFAULT '',
+                match_date TEXT NOT NULL DEFAULT '',
+                competition TEXT NOT NULL DEFAULT '',
+                venue TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'scheduled',
+                score_for INTEGER,
+                score_against INTEGER,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_matches_status_date
+                ON matches(status, match_date);
             """
         )
         conn.execute(
@@ -271,12 +290,213 @@ async def health(request: web.Request) -> web.Response:
     return json_response({"ok": True, "club": "Mystrix FC", "time": utc_now()})
 
 
+def normalized_match_date(value: object) -> str:
+    raw = safe_text(value, 32, "data da partida")
+    if not raw:
+        return ""
+    try:
+        if len(raw) == 10:
+            return datetime.fromisoformat(raw).date().isoformat()
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return parsed.isoformat(timespec="minutes")
+    except ValueError:
+        raise web.HTTPBadRequest(text="Use uma data válida para a partida.")
+
+
+def match_image_url(row: sqlite3.Row) -> str | None:
+    return f"/media/opponent/{int(row['id'])}" if row["opponent_image"] is not None else None
+
+
+def serialize_match(row: sqlite3.Row) -> dict:
+    return {
+        "id": int(row["id"]),
+        "opponent_name": row["opponent_name"],
+        "opponent_image_url": match_image_url(row),
+        "match_date": row["match_date"],
+        "competition": row["competition"],
+        "venue": row["venue"],
+        "status": row["status"],
+        "score_for": row["score_for"],
+        "score_against": row["score_against"],
+        "created_at": row["created_at"],
+        "updated_at": row["updated_at"],
+    }
+
+
+def public_matches(conn: sqlite3.Connection) -> dict:
+    upcoming = conn.execute(
+        """SELECT * FROM matches WHERE status='scheduled'
+           ORDER BY CASE WHEN match_date='' THEN 1 ELSE 0 END,match_date ASC,id DESC
+           LIMIT 12"""
+    ).fetchall()
+    recent = conn.execute(
+        """SELECT * FROM matches WHERE status='completed'
+           ORDER BY COALESCE(NULLIF(match_date,''),updated_at) DESC,id DESC
+           LIMIT 12"""
+    ).fetchall()
+    return {
+        "upcoming": [serialize_match(row) for row in upcoming],
+        "recent": [serialize_match(row) for row in recent],
+    }
+
+
+async def coach_matches(request: web.Request) -> web.Response:
+    await require_coach(request)
+    with database() as conn:
+        rows = conn.execute(
+            """SELECT * FROM matches
+               ORDER BY CASE status WHEN 'scheduled' THEN 0 WHEN 'completed' THEN 1 ELSE 2 END,
+                        CASE WHEN match_date='' THEN 1 ELSE 0 END,
+                        match_date ASC,id DESC"""
+        ).fetchall()
+    return json_response([serialize_match(row) for row in rows])
+
+
+async def create_match(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    reader = await request.multipart()
+    fields: dict[str, str] = {}
+    opponent_image: tuple[bytes, str] | None = None
+    async for part in reader:
+        if part.name == "opponent_photo" and part.filename:
+            opponent_image = await read_image(part, "escudo ou foto do adversário")
+        else:
+            fields[part.name] = (await part.text()).strip()
+
+    opponent_name = safe_text(fields.get("opponent_name"), 80, "nome do adversário", True)
+    match_date = normalized_match_date(fields.get("match_date", ""))
+    competition = safe_text(fields.get("competition"), 80, "competição")
+    venue = safe_text(fields.get("venue"), 100, "local da partida")
+    status = safe_text(fields.get("status") or "scheduled", 20, "situação", True)
+    if status not in {"scheduled", "completed"}:
+        raise web.HTTPBadRequest(text="Escolha partida agendada ou finalizada.")
+
+    score_for = None
+    score_against = None
+    if status == "completed":
+        try:
+            score_for = int(fields.get("score_for", ""))
+            score_against = int(fields.get("score_against", ""))
+        except (TypeError, ValueError):
+            raise web.HTTPBadRequest(text="Informe os dois números do placar da partida finalizada.")
+        if not 0 <= score_for <= 99 or not 0 <= score_against <= 99:
+            raise web.HTTPBadRequest(text="Cada lado do placar deve ficar entre 0 e 99.")
+
+    image_data, image_content_type = opponent_image if opponent_image else (None, "")
+    now = utc_now()
+    with database() as conn:
+        cursor = conn.execute(
+            """INSERT INTO matches
+               (opponent_name,opponent_image,opponent_image_mime,match_date,competition,
+                venue,status,score_for,score_against,created_at,updated_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                opponent_name,
+                sqlite3.Binary(image_data) if image_data is not None else None,
+                image_content_type,
+                match_date, competition, venue, status, score_for, score_against, now, now,
+            ),
+        )
+        match_id = int(cursor.lastrowid)
+    return json_response({"id": match_id, "message": "Partida adicionada à Central de Partidas."}, status=201)
+
+
+async def update_match(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        match_id = int(request.match_info["match_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Partida inválida.")
+    data = await read_json(request)
+    with database() as conn:
+        row = conn.execute("SELECT * FROM matches WHERE id=?", (match_id,)).fetchone()
+        if not row:
+            raise web.HTTPNotFound(text="Partida não encontrada.")
+
+        opponent_name = row["opponent_name"]
+        match_date = row["match_date"]
+        competition = row["competition"]
+        venue = row["venue"]
+        status = row["status"]
+        score_for = row["score_for"]
+        score_against = row["score_against"]
+
+        if "opponent_name" in data:
+            opponent_name = safe_text(data["opponent_name"], 80, "nome do adversário", True)
+        if "match_date" in data:
+            match_date = normalized_match_date(data["match_date"])
+        if "competition" in data:
+            competition = safe_text(data["competition"], 80, "competição")
+        if "venue" in data:
+            venue = safe_text(data["venue"], 100, "local da partida")
+        if "status" in data:
+            status = safe_text(data["status"], 20, "situação", True)
+        if status not in MATCH_STATUSES:
+            raise web.HTTPBadRequest(text="Situação da partida inválida.")
+
+        if status == "completed":
+            try:
+                score_for = int(data.get("score_for", score_for))
+                score_against = int(data.get("score_against", score_against))
+            except (TypeError, ValueError):
+                raise web.HTTPBadRequest(text="Informe o placar dos dois times para finalizar a partida.")
+            if not 0 <= score_for <= 99 or not 0 <= score_against <= 99:
+                raise web.HTTPBadRequest(text="Cada lado do placar deve ficar entre 0 e 99.")
+        else:
+            score_for = None
+            score_against = None
+
+        now = utc_now()
+        conn.execute(
+            """UPDATE matches SET opponent_name=?,match_date=?,competition=?,venue=?,
+               status=?,score_for=?,score_against=?,updated_at=? WHERE id=?""",
+            (opponent_name, match_date, competition, venue, status, score_for, score_against, now, match_id),
+        )
+    return json_response({"id": match_id, "message": "Partida atualizada com sucesso."})
+
+
+async def delete_match(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        match_id = int(request.match_info["match_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Partida inválida.")
+    with database() as conn:
+        cursor = conn.execute("DELETE FROM matches WHERE id=?", (match_id,))
+        if cursor.rowcount == 0:
+            raise web.HTTPNotFound(text="Partida não encontrada.")
+    return json_response({"id": match_id, "deleted": True})
+
+
+async def opponent_image(request: web.Request) -> web.Response:
+    try:
+        match_id = int(request.match_info["match_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Partida inválida.")
+    with database() as conn:
+        row = conn.execute(
+            "SELECT opponent_image,opponent_image_mime FROM matches WHERE id=?",
+            (match_id,),
+        ).fetchone()
+    if not row or row["opponent_image"] is None:
+        raise web.HTTPNotFound(text="Imagem do adversário não encontrada.")
+    return web.Response(
+        body=bytes(row["opponent_image"]),
+        content_type=row["opponent_image_mime"],
+        headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
+
+
 async def public_state(request: web.Request) -> web.Response:
     with database() as conn:
         players = public_players(conn)
         tactics = conn.execute(
             "SELECT formation,is_live,updated_at FROM tactics WHERE id=1"
         ).fetchone()
+        matches = public_matches(conn)
     return json_response({
         "club": {
             "name": "Mystrix FC",
@@ -289,7 +509,12 @@ async def public_state(request: web.Request) -> web.Response:
             "is_live": bool(tactics["is_live"]) if tactics else False,
             "updated_at": tactics["updated_at"] if tactics else utc_now(),
         },
-        "stats": {"players": len(players)},
+        "matches": matches,
+        "stats": {
+            "players": len(players),
+            "upcoming_matches": len(matches["upcoming"]),
+            "played_matches": len(matches["recent"]),
+        },
     })
 
 
@@ -697,6 +922,11 @@ def create_app() -> web.Application:
     app.router.add_get("/api/coach/applications/{application_id}/image/{kind}", application_image)
     app.router.add_post("/api/coach/applications/{application_id}/decision", decide_application)
     app.router.add_get("/api/coach/squad", coach_squad)
+    app.router.add_get("/api/coach/matches", coach_matches)
+    app.router.add_post("/api/coach/matches", create_match)
+    app.router.add_patch("/api/coach/matches/{match_id}", update_match)
+    app.router.add_delete("/api/coach/matches/{match_id}", delete_match)
+    app.router.add_get("/media/opponent/{match_id}", opponent_image)
     app.router.add_patch("/api/coach/players/{player_id}", update_player)
     app.router.add_route("GET", "/api/coach/tactics", coach_tactics)
     app.router.add_route("POST", "/api/coach/tactics", coach_tactics)
