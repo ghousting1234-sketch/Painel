@@ -165,6 +165,62 @@ button{cursor:pointer}
 .match-upload-help{color:var(--muted);font-size:9px;line-height:1.5;margin-top:5px}
 @media(max-width:950px){.match-board{grid-template-columns:1fr}}
 @media(max-width:720px){.hero-crest-secondary{width:94px!important;right:-1%;bottom:5px}.match-card{grid-template-columns:52px minmax(0,1fr) 70px;gap:9px;padding:10px}.match-emblem{width:52px;height:52px}.match-opponent strong{font-size:18px}.match-score b{font-size:23px}.match-panel{padding:13px}.coach-match-form{padding:13px}.match-editor{grid-template-columns:repeat(2,minmax(0,1fr))}.match-editor-actions{flex-wrap:wrap}.match-editor-actions button{min-width:42%}}
+.performance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0}
+.performance-kpi{padding:17px;border:1px solid rgba(19,200,244,.35);border-radius:13px;background:linear-gradient(145deg,rgba(15,43,64,.94),rgba(7,18,31,.96));box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.performance-kpi:nth-child(2n){border-color:rgba(56,215,155,.3)}
+.performance-kpi small{display:block;color:#96acbf;font-size:9px;font-weight:800;letter-spacing:.16em}
+.performance-kpi b{display:block;margin:7px 0 4px;color:#effaff;font:900 40px/1 "Barlow Condensed"}
+.performance-kpi span{color:var(--muted);font-size:9px}
+.performance-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.performance-panel{min-width:0;padding:18px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#102238,#081525)}
+.record-bars{display:grid;gap:10px}
+.record-row{display:grid;grid-template-columns:90px minmax(0,1fr) 28px;align-items:center;gap:10px}
+.record-row-label{color:#b7c7d6;font-size:10px}
+.record-track{height:9px;border-radius:20px;overflow:hidden;background:#07111e}
+.record-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#10b9ed,#4de6be)}
+.record-row-value{text-align:right;color:#edf8ff;font-size:11px;font-weight:800}
+.top-scorers{display:grid;gap:8px}
+.scorer-row{display:grid;grid-template-columns:32px minmax(0,1fr) 40px 40px;align-items:center;gap:9px;padding:9px;border:1px solid rgba(174,205,235,.1);border-radius:9px;background:rgba(255,255,255,.025)}
+.scorer-rank{color:#7c9bb2;font:800 17px "Barlow Condensed"}
+.scorer-name{min-width:0;color:#e5f2fc;font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scorer-stat{text-align:center;color:#91eaff;font:800 18px "Barlow Condensed"}
+.scorer-stat small{display:block;color:#7e94a9;font:700 7px Arial;letter-spacing:.08em}
+.trophy-summary{display:flex;gap:12px;margin:15px 0}
+.trophy-summary>div{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(13,31,49,.8)}
+.trophy-summary b{color:#7be8ff;font:900 27px "Barlow Condensed"}
+.trophy-summary span{color:#92aabd;font-size:8px;font-weight:800;letter-spacing:.1em}
+.trophy-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trophy-card{position:relative;overflow:hidden;min-height:215px;padding:18px;text-align:center;border:1px solid rgba(19,200,244,.22);border-radius:15px;background:radial-gradient(ellipse at 50% 8%,rgba(23,111,153,.22),transparent 60%),linear-gradient(150deg,#10263b,#071321 80%);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.trophy-card:after{content:"";position:absolute;inset:auto 12% 0;height:1px;background:linear-gradient(90deg,transparent,rgba(19,200,244,.55),transparent)}
+.trophy-art{display:flex;align-items:center;justify-content:center;width:86px;height:86px;margin:0 auto 11px;overflow:hidden;filter:drop-shadow(0 9px 18px rgba(0,0,0,.45))}
+.trophy-art img{width:100%;height:100%;object-fit:contain}
+.trophy-art-default{color:#9eeeff;font-size:56px;line-height:1;text-shadow:0 0 20px rgba(19,200,244,.28)}
+.trophy-type{color:#82eaff;font-size:8px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.trophy-card h3{margin:7px 0 4px;color:#f1f8ff;font:900 22px/1.1 "Barlow Condensed";text-transform:uppercase}
+.trophy-card p{margin:0;color:#91a8bd;font-size:9px;line-height:1.55}
+.trophy-card .trophy-season{margin-top:8px;color:#d6e7f5;font-size:10px;font-weight:800}
+.player-profile-idline{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 13px}
+.player-profile-idline span{padding:6px 9px;border:1px solid rgba(19,200,244,.2);border-radius:7px;background:rgba(19,200,244,.06);color:#a8eaff;font-size:9px;font-weight:800;letter-spacing:.05em}
+.player-profile-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}
+.player-profile-stat-grid .player-profile-stat{padding:13px;border:1px solid rgba(19,200,244,.18);border-radius:10px;background:rgba(8,23,37,.75)}
+.player-profile-stat-grid .player-profile-stat small{display:block;color:#829db4;font-size:8px;font-weight:800;letter-spacing:.1em}
+.player-profile-stat-grid .player-profile-stat b{display:block;margin-top:6px;color:#f2f9ff;font:900 27px "Barlow Condensed"}
+.player-profile-cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.player-profile-cardhead .card-class{color:#7deaff;font-size:9px;font-weight:900;letter-spacing:.13em}
+.coach-trophy-form{margin-bottom:16px;padding:17px}
+.coach-trophy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.coach-trophy-item{display:flex;align-items:center;gap:12px;min-width:0;padding:11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.coach-trophy-item .trophy-art{width:55px;height:55px;flex:none;margin:0}
+.coach-trophy-item>div:nth-child(2){min-width:0;flex:1}
+.coach-trophy-item strong{display:block;color:#eaf5ff;font-size:11px}
+.coach-trophy-item small{display:block;margin-top:4px;color:var(--muted);font-size:9px}
+.coach-trophy-item button{flex:none}
+.squad-table .stats-cell{display:grid;grid-template-columns:repeat(3,62px);gap:4px}
+.squad-table .stats-cell input{width:62px;min-width:0}
+.squad-table .card-type-select{min-width:90px}
+@media(max-width:900px){.performance-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.trophy-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.performance-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.trophy-gallery{grid-template-columns:1fr 1fr}.coach-trophy-list{grid-template-columns:1fr}.player-profile-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.trophy-summary{flex-wrap:wrap}.trophy-summary>div{flex:1;min-width:135px}}
+@media(max-width:390px){.trophy-gallery{grid-template-columns:1fr}.performance-kpi{padding:12px}.performance-kpi b{font-size:33px}.player-profile-stat-grid{grid-template-columns:1fr 1fr}}
 .empty-roster{grid-column:1/-1;text-align:center;padding:42px 18px;border:1px dashed rgba(174,205,235,.22);border-radius:14px;color:var(--muted);font-size:12px}
 .join-section{position:relative;overflow:hidden;padding:34px;border-radius:24px;border:1px solid rgba(19,200,244,.22);background:linear-gradient(110deg,rgba(9,27,45,.96),rgba(9,29,50,.9)),url("/assets/mystrix-hero.svg") center/cover}
 .join-section:after{content:"MYX";position:absolute;right:18px;bottom:-70px;font-family:"Barlow Condensed";font-size:240px;font-weight:900;color:rgba(19,200,244,.035);pointer-events:none}
@@ -263,7 +319,7 @@ button{cursor:pointer}
 <div id="public-app">
   <div class="topbar"><nav class="nav">
     <a class="brand" href="#top"><img src="/assets/mystrix-crest.svg" alt="Escudo Mystrix FC"><span><strong>MYSTRIX FC</strong><small>RAGDOLL SOCCER · CLUB</small></span></a>
-    <div class="navlinks"><a href="#taticas">TÁTICA AO VIVO</a><a href="#partidas">PARTIDAS</a><a href="#elenco">ELENCO</a><a href="#tryout">SELETIVA</a></div>
+    <div class="navlinks"><a href="#taticas">TÁTICA</a><a href="#partidas">PARTIDAS</a><a href="#performance">PERFORMANCE</a><a href="#trofeus">TROFÉUS</a><a href="#elenco">ELENCO</a><a href="#tryout">SELETIVA</a></div>
     <div class="navright"><a class="btn ghost" href="/coach">Área do técnico ↗</a><a class="btn" href="#tryout">Enviar ficha <span>↗</span></a></div>
   </nav></div>
 
@@ -304,6 +360,26 @@ button{cursor:pointer}
         <div class="match-panel"><div class="match-panel-title"><strong>Próximos confrontos</strong><span class="match-state">AGENDA</span></div><div class="match-list" id="public-upcoming-matches"><div class="match-empty">Nenhuma partida agendada no momento.</div></div></div>
         <div class="match-panel"><div class="match-panel-title"><strong>Últimos resultados</strong><span class="match-state">HISTÓRICO</span></div><div class="match-list" id="public-recent-matches"><div class="match-empty">Os resultados aparecerão aqui depois das partidas.</div></div></div>
       </div>
+    </section>
+
+    <section class="section" id="performance">
+      <div class="section-head"><div><div class="kicker">ELITE PERFORMANCE / MYX</div><h2>Números do clube.</h2></div><p>Estatísticas calculadas a partir dos placares e dos dados que a comissão técnica registra para cada atleta.</p></div>
+      <div class="performance-kpis" id="public-performance-kpis">
+        <article class="performance-kpi"><small>PARTIDAS</small><b>00</b><span>Jogos finalizados</span></article>
+        <article class="performance-kpi"><small>VITÓRIAS</small><b>00</b><span>Resultados positivos</span></article>
+        <article class="performance-kpi"><small>GOLS</small><b>00</b><span>Gols do elenco</span></article>
+        <article class="performance-kpi"><small>ASSISTÊNCIAS</small><b>00</b><span>Assistências do elenco</span></article>
+      </div>
+      <div class="performance-grid">
+        <div class="performance-panel"><div class="match-panel-title"><strong>Campanha recente</strong><span class="match-state">MYX / RESULTADOS</span></div><div class="record-bars" id="public-record-bars"><div class="match-empty">Os resultados cadastrados formarão o painel de desempenho.</div></div></div>
+        <div class="performance-panel"><div class="match-panel-title"><strong>Artilharia do clube</strong><span class="match-state">TOP ATLETAS</span></div><div class="top-scorers" id="public-top-scorers"><div class="match-empty">As estatísticas dos atletas aparecerão aqui.</div></div></div>
+      </div>
+    </section>
+
+    <section class="section" id="trofeus">
+      <div class="section-head"><div><div class="kicker">MYX / HONORS & LEGACY</div><h2>Sala de troféus.</h2></div><p>Cada conquista oficial do Mystrix FC, preservada com a competição, temporada e colocação.</p></div>
+      <div class="trophy-summary" id="trophy-summary"><div><b>00</b><span>CONQUISTAS REGISTRADAS</span></div><div><b>00</b><span>TÍTULOS DE CAMPEÃO</span></div></div>
+      <div class="trophy-gallery" id="public-trophy-gallery"><div class="match-empty">A história ainda está sendo escrita. As conquistas oficiais aparecerão aqui.</div></div>
     </section>
 
     <section class="section" id="elenco">
@@ -354,6 +430,7 @@ button{cursor:pointer}
       <button class="coach-tab" data-coach-tab="squad">♙ Gestão do elenco</button>
       <button class="coach-tab" data-coach-tab="tactics">⌖ Tática ao vivo</button>
       <button class="coach-tab" data-coach-tab="matches">⚽ Central de partidas</button>
+      <button class="coach-tab" data-coach-tab="trophies">🏆 Sala de troféus</button>
     </aside>
     <main class="coach-main">
       <section class="coach-view active" id="coach-view-overview">
@@ -367,7 +444,7 @@ button{cursor:pointer}
       </section>
       <section class="coach-view" id="coach-view-squad">
         <div class="coach-header"><div><div class="kicker">SQUAD MANAGEMENT</div><h1>Gestão do elenco.</h1><p>Edite posições, números e OVR conferido manualmente na carta enviada.</p></div></div>
-        <div class="panel panel-pad squad-scroll"><table class="squad-table"><thead><tr><th>Atleta</th><th>Posição</th><th>Camisa</th><th>OVR revisado</th><th>Status</th><th>Ação</th></tr></thead><tbody id="squad-rows"><tr><td colspan="6">Carregando elenco...</td></tr></tbody></table></div>
+        <div class="panel panel-pad squad-scroll"><table class="squad-table"><thead><tr><th>Atleta / ID</th><th>Posição</th><th>Camisa</th><th>OVR</th><th>Carta</th><th>Gols / Assists / Jogos</th><th>Status</th><th>Ação</th></tr></thead><tbody id="squad-rows"><tr><td colspan="8">Carregando elenco...</td></tr></tbody></table></div>
       </section>
       <section class="coach-view" id="coach-view-tactics">
         <div class="coach-header"><div><div class="kicker">TACTICAL BOARD</div><h1>Movimente o jogo.</h1><p>Arraste os atletas pelo campo e publique a formação para todos verem.</p></div><span class="live-tag" id="tactics-save-status"><i></i> PAINEL DO TÉCNICO</span></div>
@@ -375,6 +452,23 @@ button{cursor:pointer}
           <div class="panel panel-pad"><div class="panel-title"><strong>MYX · Board interativo</strong><small>ARRASTE OS ATLETAS</small></div><div class="field-wrap"><div class="field" id="coach-field"><div class="field-line field-center"></div><div class="field-line field-box-top"></div><div class="field-line field-box-bottom"></div><div class="field-line field-small-top"></div><div class="field-line field-small-bottom"></div><div class="field-spot"></div><div class="field-empty" id="coach-field-empty">Aprove atletas para montar o time.</div></div></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;align-items:center"><small id="tactics-last-update" style="color:var(--muted)">Sem alterações recentes.</small><button class="btn small" id="save-tactics">Publicar posicionamento ↗</button></div></div>
           <div class="panel tactics-controls"><strong style="font-family:'Barlow Condensed';font-size:23px;text-transform:uppercase">Ajustes táticos</strong><label for="formation-select">Formação</label><select id="formation-select"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select><label class="check-row"><input type="checkbox" id="tactics-live"> Publicar como tática ao vivo</label><p>O público acompanha o campo em poucos segundos. As posições são salvas por atleta e continuam iguais após atualizar a página.</p><button class="btn ghost small" id="reset-tactics">Reorganizar por posição</button></div>
         </div>
+      </section>
+      <section class="coach-view" id="coach-view-trophies">
+        <div class="coach-header"><div><div class="kicker">MYX / CLUB HONORS</div><h1>Sala de troféus.</h1><p>Registre as conquistas do Mystrix FC e mantenha a galeria pública atualizada.</p></div><span class="live-tag"><i></i> HISTÓRIA DO CLUBE</span></div>
+        <div class="panel coach-trophy-form">
+          <div class="panel-title"><strong>Registrar conquista</strong><small>NOVA PREMIAÇÃO</small></div>
+          <form id="trophy-form" class="form-grid">
+            <div class="field-group"><label for="trophy-name">Nome do título *</label><input id="trophy-name" name="name" maxlength="80" required placeholder="Ex.: Campeão da Copa"></div>
+            <div class="field-group"><label for="trophy-competition">Competição</label><input id="trophy-competition" name="competition" maxlength="80" placeholder="Nome do campeonato"></div>
+            <div class="field-group"><label for="trophy-season">Temporada / ano</label><input id="trophy-season" name="season" maxlength="24" placeholder="2026"></div>
+            <div class="field-group"><label for="trophy-placement">Colocação</label><select id="trophy-placement" name="placement"><option value="champion">Campeão</option><option value="runner_up">Vice-campeão</option><option value="third">3º lugar</option><option value="participation">Participação</option><option value="other">Prêmio especial</option></select></div>
+            <div class="field-group"><label for="trophy-photo">Foto / imagem do troféu</label><input id="trophy-photo" type="file" name="trophy_photo" accept="image/png,image/jpeg,image/webp"><div class="match-upload-help">PNG, JPG ou WEBP · até 5 MB. Opcional.</div></div>
+            <div class="field-group"><label for="trophy-description">Descrição</label><input id="trophy-description" name="description" maxlength="300" placeholder="Detalhe breve da conquista"></div>
+            <div class="field-group full match-form-actions"><span class="match-upload-help">Só registre títulos conquistados oficialmente.</span><button class="btn" id="create-trophy-button" type="submit">Adicionar à galeria ↗</button></div>
+          </form>
+          <div class="form-message" id="trophy-form-message"></div>
+        </div>
+        <div class="panel panel-pad"><div class="panel-title"><strong>Conquistas cadastradas</strong><button class="btn ghost small" id="refresh-trophies">Atualizar ↻</button></div><div id="coach-trophy-list" class="coach-trophy-list"><div class="match-empty">Carregando conquistas...</div></div></div>
       </section>
       <section class="coach-view" id="coach-view-matches">
         <div class="coach-header"><div><div class="kicker">MYX / MATCH OPERATIONS</div><h1>Central de partidas.</h1><p>Cadastre o adversário, coloque o escudo dele e atualize o placar depois do confronto.</p></div><span class="live-tag"><i></i> AGENDA DO CLUBE</span></div>
