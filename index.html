@@ -527,6 +527,7 @@ let publicState=null;
 let coachApplications=[];
 let coachSquad=[];
 let tacticalPlayers=[];
+let coachTrophies=[];
 let dragState=null;
 let toastTimer=null;
 
@@ -566,6 +567,8 @@ function renderPublic(){
  $("tactic-update").textContent=publicState.tactics.updated_at?"SYNC · "+new Date(publicState.tactics.updated_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Aguardando";
  renderField("public-field",players,false);
  renderMatchBoard();
+ renderClubAnalytics();
+ renderTrophies();
  $("roster-grid").innerHTML=players.length?players.map(p=>'<button type="button" class="player-card" data-player-id="'+Number(p.id)+'" aria-label="Ver perfil de '+esc(p.display_name)+'"><div class="player-card-art"><img class="player-card-skin" src="'+esc(p.skin_url)+'" alt="Skin de '+esc(p.display_name)+'" loading="lazy"><span class="player-card-brand">MYX / PLAYER</span><span class="player-card-number">#'+(p.shirt_number?Number(p.shirt_number):"—")+'</span><span class="player-card-rating">'+(p.ovr?Number(p.ovr):"—")+'<small>OVR</small></span></div><div class="player-card-info"><small class="player-card-kicker">MYSTRIX FC · ATLETA OFICIAL</small><strong class="player-card-name">'+esc(p.display_name)+'</strong><span class="player-card-handle">@'+esc(p.roblox_username)+'</span><div class="player-card-tags"><span>'+esc(p.primary_position)+'</span>'+(p.secondary_position?'<span>'+esc(p.secondary_position)+'</span>':"")+'</div><span class="player-card-open">VER PERFIL DO ATLETA <b>↗</b></span></div></button>').join(""):'<div class="empty-roster">O primeiro capítulo do elenco ainda será escrito.<br>As fichas aprovadas aparecem aqui.</div>';
 }
 function openPlayerProfile(playerId){
@@ -573,10 +576,12 @@ function openPlayerProfile(playerId){
  if(!player)return;
  const joined=player.joined_at?new Date(player.joined_at):null;
  const joinedLabel=joined&&!Number.isNaN(joined.getTime())?joined.toLocaleDateString("pt-BR"):"Integrante do elenco";
- const ovr=player.ovr?Number(player.ovr):"—";
+ const ovr=player.ovr==null?"—":Number(player.ovr);
  const shirt=player.shirt_number?Number(player.shirt_number):"—";
+ const cardType=player.card_type||"Classic";
+ const clubId=player.club_id||("MYX-"+String(player.id).padStart(6,"0"));
  $("player-profile-title").textContent=player.display_name;
- $("player-profile-content").innerHTML='<div class="player-profile-grid"><div class="player-profile-portrait"><img src="'+esc(player.skin_url)+'" alt="Skin de '+esc(player.display_name)+'"><strong>#'+shirt+'</strong></div><div class="player-profile-info"><small class="player-card-kicker">MYSTRIX FC · PERFIL OFICIAL</small><h2 class="player-profile-title">'+esc(player.display_name)+'</h2><span class="player-profile-subtitle">@'+esc(player.roblox_username)+'</span><div class="player-profile-stats"><div class="player-profile-stat"><small>OVR</small><b>'+ovr+'</b></div><div class="player-profile-stat"><small>Camisa</small><b>#'+shirt+'</b></div><div class="player-profile-stat"><small>Posição principal</small><b>'+esc(player.primary_position)+'</b></div><div class="player-profile-stat"><small>Posição secundária</small><b>'+esc(player.secondary_position||"—")+'</b></div></div><div class="player-profile-note">Atleta aprovado pela comissão técnica do Mystrix FC.<br>Integrante do elenco desde '+esc(joinedLabel)+'.</div></div></div>';
+ $("player-profile-content").innerHTML='<div class="player-profile-grid"><div class="player-profile-portrait"><img src="'+esc(player.skin_url)+'" alt="Skin de '+esc(player.display_name)+'"><strong>#'+shirt+'</strong></div><div class="player-profile-info"><div class="player-profile-cardhead"><small class="player-card-kicker">MYSTRIX FC · PERFIL OFICIAL</small><span class="card-class">CARTA '+esc(cardType.toUpperCase())+'</span></div><h2 class="player-profile-title">'+esc(player.display_name)+'</h2><span class="player-profile-subtitle">@'+esc(player.roblox_username)+'</span><div class="player-profile-idline"><span>CLUBE: MYSTRIX FC</span><span>ID '+esc(clubId)+'</span></div><div class="player-profile-stats"><div class="player-profile-stat"><small>OVR</small><b>'+ovr+'</b></div><div class="player-profile-stat"><small>Camisa</small><b>#'+shirt+'</b></div><div class="player-profile-stat"><small>Posição principal</small><b>'+esc(player.primary_position)+'</b></div><div class="player-profile-stat"><small>Posição secundária</small><b>'+esc(player.secondary_position||"—")+'</b></div></div><div class="player-profile-stat-grid"><div class="player-profile-stat"><small>GOLS</small><b>'+Number(player.goals||0)+'</b></div><div class="player-profile-stat"><small>ASSISTÊNCIAS</small><b>'+Number(player.assists||0)+'</b></div><div class="player-profile-stat"><small>PARTIDAS</small><b>'+Number(player.matches_played||0)+'</b></div><div class="player-profile-stat"><small>NÍVEL DA CARTA</small><b>'+ovr+'</b></div><div class="player-profile-stat"><small>TIPO DA CARTA</small><b style="font-size:17px">'+esc(cardType.toUpperCase())+'</b></div><div class="player-profile-stat"><small>CLUBE</small><b style="font-size:17px">MYX</b></div></div><div class="player-profile-note">Atleta aprovado pela comissão técnica do Mystrix FC.<br>Integrante do elenco desde '+esc(joinedLabel)+'. Estatísticas registradas pela comissão.</div></div></div>';
  const modal=$("player-profile-modal");
  modal.classList.add("open");
  modal.setAttribute("aria-hidden","false");
@@ -605,6 +610,33 @@ function publicMatchCard(match,isResult){
  const score=isResult?Number(match.score_for)+" × "+Number(match.score_against):"VS";
  const label=isResult?"RESULTADO FINAL":"PRÓXIMO JOGO";
  return '<article class="match-card">'+matchEmblem(match)+'<div class="match-opponent"><strong>'+esc(match.opponent_name)+'</strong><small>'+esc(matchDateLabel(match.match_date))+(details?"<br>"+details:"")+'</small></div><div class="match-score"><b>'+score+'</b><small>'+label+'</small></div></article>';
+}
+function renderClubAnalytics(){
+ const data=publicState?.analytics||{};
+ const cards=[
+  ["PARTIDAS",data.matches_played||0,"Jogos finalizados"],
+  ["VITÓRIAS",data.wins||0,"Resultados positivos"],
+  ["GOLS",data.player_goals||0,"Gols registrados dos atletas"],
+  ["ASSISTÊNCIAS",data.player_assists||0,"Assistências registradas"]
+ ];
+ $("public-performance-kpis").innerHTML=cards.map(item=>'<article class="performance-kpi"><small>'+item[0]+'</small><b>'+Number(item[1])+'</b><span>'+item[2]+'</span></article>').join("");
+ const records=[["Vitórias",data.wins||0],["Empates",data.draws||0],["Derrotas",data.losses||0],["Gols marcados",data.goals_for||0],["Gols sofridos",data.goals_against||0]];
+ const max=Math.max(1,...records.map(item=>Number(item[1])));
+ $("public-record-bars").innerHTML=records.map(([label,value])=>'<div class="record-row"><span class="record-row-label">'+label+'</span><div class="record-track"><div class="record-fill" style="width:'+Math.max(0,Math.min(100,Number(value)/max*100))+'%"></div></div><b class="record-row-value">'+Number(value)+'</b></div>').join("");
+ const scorers=data.top_scorers||[];
+ $("public-top-scorers").innerHTML=scorers.length?scorers.map((player,index)=>'<div class="scorer-row"><b class="scorer-rank">#'+(index+1)+'</b><span class="scorer-name">'+esc(player.display_name)+'<small style="display:block;margin-top:3px;color:#8299ad;font-size:8px">'+esc(player.club_id)+'</small></span><b class="scorer-stat">'+Number(player.goals)+'<small>GOLS</small></b><b class="scorer-stat">'+Number(player.assists)+'<small>AST</small></b></div>').join(""):'<div class="match-empty">Ainda não há gols ou assistências individuais cadastrados.<br>O técnico pode atualizar no painel do elenco.</div>';
+}
+function trophyPlacementLabel(placement){
+ return ({champion:"CAMPEÃO",runner_up:"VICE-CAMPEÃO",third:"3º LUGAR",participation:"PARTICIPAÇÃO",other:"PRÊMIO ESPECIAL"})[placement]||"CONQUISTA";
+}
+function trophyArt(trophy){
+ return trophy.image_url?'<img src="'+esc(trophy.image_url)+'" alt="Troféu '+esc(trophy.name)+'" loading="lazy">':'<span class="trophy-art-default" aria-hidden="true">🏆</span>';
+}
+function renderTrophies(){
+ const trophies=publicState?.trophies||[];
+ const champions=trophies.filter(item=>item.placement==="champion").length;
+ $("trophy-summary").innerHTML='<div><b>'+String(trophies.length).padStart(2,"0")+'</b><span>CONQUISTAS REGISTRADAS</span></div><div><b>'+String(champions).padStart(2,"0")+'</b><span>TÍTULOS DE CAMPEÃO</span></div>';
+ $("public-trophy-gallery").innerHTML=trophies.length?trophies.map(trophy=>'<article class="trophy-card"><div class="trophy-art">'+trophyArt(trophy)+'</div><span class="trophy-type">'+trophyPlacementLabel(trophy.placement)+'</span><h3>'+esc(trophy.name)+'</h3><p>'+esc(trophy.competition||"Conquista Mystrix FC")+'</p><div class="trophy-season">'+esc(trophy.season||"Temporada não informada")+'</div>'+(trophy.description?'<p style="margin-top:7px">'+esc(trophy.description)+'</p>':"")+'</article>').join(""):'<div class="match-empty">A história ainda está sendo escrita.<br>Os troféus oficiais do Mystrix FC aparecerão aqui.</div>';
 }
 function renderMatchBoard(){
  const matches=publicState?.matches||{};
