@@ -157,11 +157,29 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(denied.status, 401)
         await self.coach_login()
+        annotations = [
+            {"tool":"arrow","x1":22,"y1":35,"x2":48,"y2":52,"color":"#13c8f4"},
+            {"tool":"zone","x1":55,"y1":20,"x2":84,"y2":43,"color":"#38d79b"},
+            {"tool":"text","x1":50,"y1":50,"x2":50,"y2":50,"color":"#ffffff","label":"PRESSING"},
+        ]
         response = await self.client.post(
             "/api/coach/tactics",
-            json={"formation":"4-2-3-1","is_live":True,"positions":[]},
+            json={"formation":"4-2-3-1","is_live":True,"positions":[],"annotations":annotations},
         )
         self.assertEqual(response.status, 200, await response.text())
+        saved_board = await self.client.get("/api/coach/tactics")
+        self.assertEqual(saved_board.status, 200)
+        board_data = await saved_board.json()
+        self.assertEqual(len(board_data["annotations"]), 3)
+        self.assertEqual(board_data["annotations"][0]["tool"], "arrow")
+        self.assertEqual(board_data["annotations"][2]["label"], "PRESSING")
+        invalid_annotations = await self.client.post(
+            "/api/coach/tactics",
+            json={"formation":"4-3-3","positions":[],"annotations":[
+                {"tool":"arrow","x1":-2,"y1":20,"x2":30,"y2":40,"color":"#13c8f4"}
+            ]},
+        )
+        self.assertEqual(invalid_annotations.status, 400)
         state = await self.client.get("/api/state")
         data = await state.json()
         self.assertEqual(data["tactics"]["formation"], "4-2-3-1")
