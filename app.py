@@ -133,6 +133,7 @@ def initialize_database() -> None:
                 id INTEGER PRIMARY KEY CHECK(id=1),
                 formation TEXT NOT NULL DEFAULT '4-3-3',
                 is_live INTEGER NOT NULL DEFAULT 0,
+                annotations TEXT NOT NULL DEFAULT '[]',
                 updated_at TEXT NOT NULL
             );
 
@@ -176,6 +177,11 @@ def initialize_database() -> None:
                 ON trophies(season, created_at);
             """
         )
+        tactic_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(tactics)").fetchall()
+        }
+        if "annotations" not in tactic_columns:
+            conn.execute("ALTER TABLE tactics ADD COLUMN annotations TEXT NOT NULL DEFAULT '[]'")
         player_columns = {
             row["name"] for row in conn.execute("PRAGMA table_info(players)").fetchall()
         }
@@ -1041,12 +1047,17 @@ async def coach_tactics(request: web.Request) -> web.Response:
     if request.method == "GET":
         with database() as conn:
             row = conn.execute(
-                "SELECT formation,is_live,updated_at FROM tactics WHERE id=1"
+                "SELECT formation,is_live,annotations,updated_at FROM tactics WHERE id=1"
             ).fetchone()
             players = public_players(conn)
+        try:
+            annotations = json.loads(row["annotations"] or "[]")
+        except (TypeError, ValueError):
+            annotations = []
         return json_response({
             "formation": row["formation"],
             "is_live": bool(row["is_live"]),
+            "annotations": annotations,
             "updated_at": row["updated_at"],
             "players": players,
         })
@@ -1060,6 +1071,36 @@ async def coach_tactics(request: web.Request) -> web.Response:
     positions = data.get("positions", [])
     if not isinstance(positions, list) or len(positions) > 40:
         raise web.HTTPBadRequest(text="Lista de posições inválida.")
+
+    allowed_tools = {"arrow", "line", "circle", "box", "zone", "draw", "text"}
+    allowed_colors = {"#13c8f4", "#ff5364", "#38d79b", "#f4c84b", "#ffffff"}
+    annotations = data.get("annotations", [])
+    if not isinstance(annotations, list) or len(annotations) > 120:
+        raise web.HTTPBadRequest(text="O quadro pode conter até 120 marcações.")
+    clean_annotations = []
+    for item in annotations:
+        if not isinstance(item, dict) or item.get("tool") not in allowed_tools:
+            raise web.HTTPBadRequest(text="Existe uma marcação tática inválida.")
+        color = str(item.get("color", "#13c8f4")).lower()
+        if color not in allowed_colors:
+            raise web.HTTPBadRequest(text="Cor de marcação não permitida.")
+        try:
+            x1 = float(item["x1"])
+            y1 = float(item["y1"])
+            x2 = float(item["x2"])
+            y2 = float(item["y2"])
+        except (KeyError, TypeError, ValueError):
+            raise web.HTTPBadRequest(text="Coordenadas de marcação inválidas.")
+        if not all(0 <= value <= 100 for value in (x1, y1, x2, y2)):
+            raise web.HTTPBadRequest(text="As marcações precisam ficar dentro do campo.")
+        annotation = {
+            "tool": item["tool"], "x1": x1, "y1": y1,
+            "x2": x2, "y2": y2, "color": color,
+        }
+        if item["tool"] == "text":
+            annotation["label"] = safe_text(item.get("label"), 36, "texto tático", True)
+        clean_annotations.append(annotation)
+
     with database() as conn:
         valid_ids = {
             int(row["id"]) for row in conn.execute(
@@ -1082,10 +1123,13 @@ async def coach_tactics(request: web.Request) -> web.Response:
                 (x, y, player_id),
             )
         conn.execute(
-            "UPDATE tactics SET formation=?,is_live=?,updated_at=? WHERE id=1",
-            (formation, 1 if is_live else 0, utc_now()),
+            "UPDATE tactics SET formation=?,is_live=?,annotations=?,updated_at=? WHERE id=1",
+            (formation, 1 if is_live else 0, json.dumps(clean_annotations), utc_now()),
         )
-    return json_response({"saved": True, "formation": formation, "is_live": is_live})
+    return json_response({
+        "saved": True, "formation": formation, "is_live": is_live,
+        "annotations_count": len(clean_annotations),
+    })
 
 
 async def player_skin(request: web.Request) -> web.Response:
