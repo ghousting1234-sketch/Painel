@@ -35,9 +35,9 @@ jobs:
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
           app = Path("app.py").read_text(encoding="utf-8")
-          for needle in ("BUILT TO", "Tática ao vivo", "Ficha de atleta", "Foto da carta com OVR", "Print da skin no jogo", "Área do técnico", "player-profile-modal", "player-card-rating", "VER PERFIL DO ATLETA"):
+          for needle in ("BUILT TO", "Tática ao vivo", "Ficha de atleta", "Foto da carta com OVR", "Print da skin no jogo", "Área do técnico", "player-profile-modal", "player-card-rating", "VER PERFIL DO ATLETA", "Central de partidas", "coach-view-matches", "public-upcoming-matches", "mystrix-crest-alt.svg"):
               assert needle in html, needle
-          for needle in ("coach_applications", "decide_application", "coach_tactics", "player_skin", "require_coach", '"joined_at"'):
+          for needle in ("coach_applications", "decide_application", "coach_tactics", "player_skin", "require_coach", '"joined_at"', "create_match", "update_match", "delete_match", "opponent_image", "public_matches", "CREATE TABLE IF NOT EXISTS matches"):
               assert needle in app, needle
           assert "FRS" not in html and "federação" not in html.casefold()
           PY
