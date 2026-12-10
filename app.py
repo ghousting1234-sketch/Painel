@@ -25,6 +25,8 @@ LOGIN_FAILURES: dict[str, list[float]] = {}
 POSITIONS = {"Goleiro", "Defensor", "Meio-campo", "Atacante"}
 FORMATIONS = {"4-3-3", "4-4-2", "3-5-2", "4-2-3-1"}
 MATCH_STATUSES = {"scheduled", "completed", "cancelled"}
+CARD_TYPES = {"Classic", "Rare", "Elite", "Legend"}
+TROPHY_PLACEMENTS = {"champion", "runner_up", "third", "participation", "other"}
 
 
 def login_attempt_key(request: web.Request) -> str:
@@ -157,8 +159,34 @@ def initialize_database() -> None:
 
             CREATE INDEX IF NOT EXISTS idx_matches_status_date
                 ON matches(status, match_date);
+
+            CREATE TABLE IF NOT EXISTS trophies (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                competition TEXT NOT NULL DEFAULT '',
+                season TEXT NOT NULL DEFAULT '',
+                placement TEXT NOT NULL DEFAULT 'champion',
+                description TEXT NOT NULL DEFAULT '',
+                image_data BLOB,
+                image_mime TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_trophies_season
+                ON trophies(season, created_at);
             """
         )
+        player_columns = {
+            row["name"] for row in conn.execute("PRAGMA table_info(players)").fetchall()
+        }
+        for column, declaration in {
+            "goals": "INTEGER NOT NULL DEFAULT 0",
+            "assists": "INTEGER NOT NULL DEFAULT 0",
+            "matches_played": "INTEGER NOT NULL DEFAULT 0",
+            "card_type": "TEXT NOT NULL DEFAULT 'Classic'",
+        }.items():
+            if column not in player_columns:
+                conn.execute(f"ALTER TABLE players ADD COLUMN {column} {declaration}")
         conn.execute(
             "INSERT OR IGNORE INTO tactics(id, formation, is_live, updated_at) VALUES(1, '4-3-3', 0, ?)",
             (utc_now(),),
@@ -254,19 +282,25 @@ def default_coordinates(position: str, order: int = 0) -> tuple[float, float]:
 def public_players(conn: sqlite3.Connection) -> list[dict]:
     rows = conn.execute(
         """SELECT id,display_name,roblox_username,primary_position,secondary_position,
-                  shirt_number,ovr,x,y,joined_at
+                  shirt_number,ovr,goals,assists,matches_played,card_type,x,y,joined_at
            FROM players WHERE status='active'
            ORDER BY COALESCE(shirt_number,999),display_name COLLATE NOCASE"""
     ).fetchall()
     return [
         {
             "id": int(row["id"]),
+            "club_id": f"MYX-{int(row['id']):06d}",
+            "club": "Mystrix FC",
             "display_name": row["display_name"],
             "roblox_username": row["roblox_username"],
             "primary_position": row["primary_position"],
             "secondary_position": row["secondary_position"],
             "shirt_number": row["shirt_number"],
             "ovr": row["ovr"],
+            "card_type": row["card_type"],
+            "goals": int(row["goals"]),
+            "assists": int(row["assists"]),
+            "matches_played": int(row["matches_played"]),
             "joined_at": row["joined_at"],
             "x": float(row["x"]),
             "y": float(row["y"]),
@@ -490,6 +524,165 @@ async def opponent_image(request: web.Request) -> web.Response:
     )
 
 
+def trophy_image_url(row: sqlite3.Row) -> str | None:
+    return f"/media/trophy/{int(row['id'])}" if row["image_data"] is not None else None
+
+
+def serialize_trophy(row: sqlite3.Row) -> dict:
+    return {
+        "id": int(row["id"]),
+        "name": row["name"],
+        "competition": row["competition"],
+        "season": row["season"],
+        "placement": row["placement"],
+        "description": row["description"],
+        "image_url": trophy_image_url(row),
+        "created_at": row["created_at"],
+    }
+
+
+def public_trophies(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute(
+        """SELECT * FROM trophies
+           ORDER BY CASE placement WHEN 'champion' THEN 0 WHEN 'runner_up' THEN 1 ELSE 2 END,
+                    season DESC,id DESC"""
+    ).fetchall()
+    return [serialize_trophy(row) for row in rows]
+
+
+async def coach_trophies(request: web.Request) -> web.Response:
+    await require_coach(request)
+    with database() as conn:
+        rows = conn.execute(
+            "SELECT * FROM trophies ORDER BY season DESC,id DESC"
+        ).fetchall()
+    return json_response([serialize_trophy(row) for row in rows])
+
+
+async def create_trophy(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    reader = await request.multipart()
+    fields: dict[str, str] = {}
+    trophy_image: tuple[bytes, str] | None = None
+    async for part in reader:
+        if part.name == "trophy_photo" and part.filename:
+            trophy_image = await read_image(part, "imagem do troféu")
+        else:
+            fields[part.name] = (await part.text()).strip()
+
+    name = safe_text(fields.get("name"), 80, "nome do título", True)
+    competition = safe_text(fields.get("competition"), 80, "competição")
+    season = safe_text(fields.get("season"), 24, "temporada")
+    placement = safe_text(fields.get("placement") or "champion", 24, "colocação", True)
+    description = safe_text(fields.get("description"), 300, "descrição")
+    if placement not in TROPHY_PLACEMENTS:
+        raise web.HTTPBadRequest(text="Escolha uma colocação válida para o troféu.")
+    image_data, image_content_type = trophy_image if trophy_image else (None, "")
+    with database() as conn:
+        cursor = conn.execute(
+            """INSERT INTO trophies
+               (name,competition,season,placement,description,image_data,image_mime,created_at)
+               VALUES(?,?,?,?,?,?,?,?)""",
+            (
+                name, competition, season, placement, description,
+                sqlite3.Binary(image_data) if image_data is not None else None,
+                image_content_type, utc_now(),
+            ),
+        )
+        trophy_id = int(cursor.lastrowid)
+    return json_response({"id": trophy_id, "message": "Troféu adicionado à galeria do Mystrix."}, status=201)
+
+
+async def update_trophy(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        trophy_id = int(request.match_info["trophy_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Troféu inválido.")
+    data = await read_json(request)
+    with database() as conn:
+        row = conn.execute("SELECT * FROM trophies WHERE id=?", (trophy_id,)).fetchone()
+        if not row:
+            raise web.HTTPNotFound(text="Troféu não encontrado.")
+        name = safe_text(data.get("name", row["name"]), 80, "nome do título", True)
+        competition = safe_text(data.get("competition", row["competition"]), 80, "competição")
+        season = safe_text(data.get("season", row["season"]), 24, "temporada")
+        placement = safe_text(data.get("placement", row["placement"]), 24, "colocação", True)
+        description = safe_text(data.get("description", row["description"]), 300, "descrição")
+        if placement not in TROPHY_PLACEMENTS:
+            raise web.HTTPBadRequest(text="Colocação inválida.")
+        conn.execute(
+            """UPDATE trophies SET name=?,competition=?,season=?,placement=?,description=?
+               WHERE id=?""",
+            (name, competition, season, placement, description, trophy_id),
+        )
+    return json_response({"id": trophy_id, "message": "Troféu atualizado."})
+
+
+async def delete_trophy(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        trophy_id = int(request.match_info["trophy_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Troféu inválido.")
+    with database() as conn:
+        cursor = conn.execute("DELETE FROM trophies WHERE id=?", (trophy_id,))
+        if cursor.rowcount == 0:
+            raise web.HTTPNotFound(text="Troféu não encontrado.")
+    return json_response({"id": trophy_id, "deleted": True})
+
+
+async def trophy_image(request: web.Request) -> web.Response:
+    try:
+        trophy_id = int(request.match_info["trophy_id"])
+    except ValueError:
+        raise web.HTTPBadRequest(text="Troféu inválido.")
+    with database() as conn:
+        row = conn.execute(
+            "SELECT image_data,image_mime FROM trophies WHERE id=?",
+            (trophy_id,),
+        ).fetchone()
+    if not row or row["image_data"] is None:
+        raise web.HTTPNotFound(text="Imagem do troféu não encontrada.")
+    return web.Response(
+        body=bytes(row["image_data"]),
+        content_type=row["image_mime"],
+        headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+def club_analytics(conn: sqlite3.Connection, players: list[dict]) -> dict:
+    completed = conn.execute(
+        """SELECT score_for,score_against FROM matches
+           WHERE status='completed' AND score_for IS NOT NULL AND score_against IS NOT NULL"""
+    ).fetchall()
+    goals_for = sum(int(row["score_for"]) for row in completed)
+    goals_against = sum(int(row["score_against"]) for row in completed)
+    wins = sum(1 for row in completed if int(row["score_for"]) > int(row["score_against"]))
+    draws = sum(1 for row in completed if int(row["score_for"]) == int(row["score_against"]))
+    losses = len(completed) - wins - draws
+    goals = sum(player["goals"] for player in players)
+    assists = sum(player["assists"] for player in players)
+    scorers = sorted(players, key=lambda player: (-player["goals"], -player["assists"], player["display_name"].casefold()))
+    return {
+        "matches_played": len(completed),
+        "wins": wins,
+        "draws": draws,
+        "losses": losses,
+        "goals_for": goals_for,
+        "goals_against": goals_against,
+        "player_goals": goals,
+        "player_assists": assists,
+        "top_scorers": [
+            {"club_id": player["club_id"], "display_name": player["display_name"], "goals": player["goals"], "assists": player["assists"]}
+            for player in scorers[:5] if player["goals"] > 0 or player["assists"] > 0
+        ],
+    }
+
+
 async def public_state(request: web.Request) -> web.Response:
     with database() as conn:
         players = public_players(conn)
@@ -497,6 +690,8 @@ async def public_state(request: web.Request) -> web.Response:
             "SELECT formation,is_live,updated_at FROM tactics WHERE id=1"
         ).fetchone()
         matches = public_matches(conn)
+        trophies = public_trophies(conn)
+        analytics = club_analytics(conn, players)
     return json_response({
         "club": {
             "name": "Mystrix FC",
@@ -510,10 +705,13 @@ async def public_state(request: web.Request) -> web.Response:
             "updated_at": tactics["updated_at"] if tactics else utc_now(),
         },
         "matches": matches,
+        "trophies": trophies,
+        "analytics": analytics,
         "stats": {
             "players": len(players),
             "upcoming_matches": len(matches["upcoming"]),
             "played_matches": len(matches["recent"]),
+            "trophies": len(trophies),
         },
     })
 
@@ -759,7 +957,7 @@ async def coach_squad(request: web.Request) -> web.Response:
     with database() as conn:
         rows = conn.execute(
             """SELECT id,display_name,roblox_username,primary_position,secondary_position,
-                      preferred_foot,shirt_number,ovr,status,x,y
+                      preferred_foot,shirt_number,ovr,goals,assists,matches_played,card_type,status,x,y
                FROM players ORDER BY status DESC,COALESCE(shirt_number,999),display_name COLLATE NOCASE"""
         ).fetchall()
     return json_response([
@@ -805,6 +1003,20 @@ async def update_player(request: web.Request) -> web.Response:
         if rating is not None and not 1 <= rating <= 99:
             raise web.HTTPBadRequest(text="OVR inválido.")
         updates["ovr"] = rating
+    for field, label in (("goals", "gols"), ("assists", "assistências"), ("matches_played", "partidas")):
+        if field in data:
+            try:
+                value = int(data[field])
+            except (TypeError, ValueError):
+                raise web.HTTPBadRequest(text=f"O número de {label} precisa ser inteiro.")
+            if not 0 <= value <= 9999:
+                raise web.HTTPBadRequest(text=f"O número de {label} precisa ficar entre 0 e 9999.")
+            updates[field] = value
+    if "card_type" in data:
+        card_type = safe_text(data["card_type"], 20, "nível da carta", True)
+        if card_type not in CARD_TYPES:
+            raise web.HTTPBadRequest(text="Tipo de carta inválido.")
+        updates["card_type"] = card_type
     if "status" in data:
         status = str(data["status"])
         if status not in {"active", "inactive"}:
@@ -923,6 +1135,11 @@ def create_app() -> web.Application:
     app.router.add_post("/api/coach/applications/{application_id}/decision", decide_application)
     app.router.add_get("/api/coach/squad", coach_squad)
     app.router.add_get("/api/coach/matches", coach_matches)
+    app.router.add_get("/api/coach/trophies", coach_trophies)
+    app.router.add_post("/api/coach/trophies", create_trophy)
+    app.router.add_patch("/api/coach/trophies/{trophy_id}", update_trophy)
+    app.router.add_delete("/api/coach/trophies/{trophy_id}", delete_trophy)
+    app.router.add_get("/media/trophy/{trophy_id}", trophy_image)
     app.router.add_post("/api/coach/matches", create_match)
     app.router.add_patch("/api/coach/matches/{match_id}", update_match)
     app.router.add_delete("/api/coach/matches/{match_id}", delete_match)
