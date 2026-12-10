@@ -400,8 +400,8 @@ async def coach_applications(request: web.Request) -> web.Response:
             "experience": row["experience"],
             "availability": row["availability"],
             "motivation": row["motivation"],
-            "card_url": f"/api/coach/applications/{int(row['id'])}/card",
-            "skin_url": f"/api/coach/applications/{int(row['id'])}/skin",
+            "card_url": f"/api/coach/applications/{int(row['id'])}/image/card",
+            "skin_url": f"/api/coach/applications/{int(row['id'])}/image/skin",
         }
         for row in rows
     ])
