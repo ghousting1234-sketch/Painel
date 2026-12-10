@@ -115,9 +115,21 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(invalid_update.status, 400)
         valid_update = await self.client.patch(
             "/api/coach/players/" + str(players[0]["id"]),
-            json={"ovr": 85, "shirt_number": 10},
+            json={
+                "ovr": 85, "shirt_number": 10, "goals": 125,
+                "assists": 84, "matches_played": 210, "card_type": "Classic",
+            },
         )
         self.assertEqual(valid_update.status, 200)
+        updated_state = await (await self.client.get("/api/state")).json()
+        updated_player = updated_state["players"][0]
+        self.assertEqual(updated_player["club_id"], "MYX-000001")
+        self.assertEqual(updated_player["goals"], 125)
+        self.assertEqual(updated_player["assists"], 84)
+        self.assertEqual(updated_player["matches_played"], 210)
+        self.assertEqual(updated_player["card_type"], "Classic")
+        self.assertEqual(updated_state["analytics"]["player_goals"], 125)
+        self.assertEqual(updated_state["analytics"]["player_assists"], 84)
 
         public_skin = await self.client.get(players[0]["skin_url"])
         self.assertEqual(public_skin.status, 200)
@@ -212,6 +224,55 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(deleted.status, 200)
         state = await (await self.client.get("/api/state")).json()
         self.assertEqual(state["matches"]["recent"], [])
+
+    async def test_trophy_gallery_is_coach_managed_and_public(self):
+        denied = await self.client.get("/api/coach/trophies")
+        self.assertEqual(denied.status, 401)
+        await self.coach_login()
+
+        form = FormData()
+        form.add_field("name", "Copa Mystrix")
+        form.add_field("competition", "Liga Independente")
+        form.add_field("season", "2026")
+        form.add_field("placement", "champion")
+        form.add_field("description", "Primeiro título oficial do clube.")
+        form.add_field("trophy_photo", PNG, filename="trophy.png", content_type="image/png")
+
+        created = await self.client.post("/api/coach/trophies", data=form)
+        self.assertEqual(created.status, 201, await created.text())
+        trophy_id = (await created.json())["id"]
+
+        public = await (await self.client.get("/api/state")).json()
+        self.assertEqual(len(public["trophies"]), 1)
+        trophy = public["trophies"][0]
+        self.assertEqual(trophy["name"], "Copa Mystrix")
+        self.assertEqual(trophy["placement"], "champion")
+        self.assertTrue(trophy["image_url"].startswith("/media/trophy/"))
+        self.assertEqual(public["stats"]["trophies"], 1)
+
+        image = await self.client.get(trophy["image_url"])
+        self.assertEqual(image.status, 200)
+        self.assertEqual(image.headers["Content-Type"], "image/png")
+
+        invalid = await self.client.patch(
+            f"/api/coach/trophies/{trophy_id}",
+            json={"placement": "invented"},
+        )
+        self.assertEqual(invalid.status, 400)
+
+        updated = await self.client.patch(
+            f"/api/coach/trophies/{trophy_id}",
+            json={"name": "Copa Mystrix 2026", "placement": "runner_up"},
+        )
+        self.assertEqual(updated.status, 200)
+        public = await (await self.client.get("/api/state")).json()
+        self.assertEqual(public["trophies"][0]["name"], "Copa Mystrix 2026")
+        self.assertEqual(public["trophies"][0]["placement"], "runner_up")
+
+        deleted = await self.client.delete(f"/api/coach/trophies/{trophy_id}")
+        self.assertEqual(deleted.status, 200)
+        public = await (await self.client.get("/api/state")).json()
+        self.assertEqual(public["trophies"], [])
 
     async def test_coach_login_rate_limits_repeated_failures(self):
         for _ in range(5):
