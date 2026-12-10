@@ -20,6 +20,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         myx.DB_PATH = TEMP_DB
+        myx.LOGIN_FAILURES.clear()
         self.client = TestClient(TestServer(myx.create_app()))
         await self.client.start_server()
 
@@ -34,11 +35,15 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
             "/api/coach/login", json={"password": "CI-coach-passphrase-48"}
         )
         self.assertEqual(response.status, 200, await response.text())
+        cookie = response.headers.get("Set-Cookie", "")
+        self.assertIn("HttpOnly", cookie)
+        self.assertIn("SameSite=Strict", cookie)
         return response
 
     async def test_public_pages_and_health(self):
         health = await self.client.get("/healthz")
         self.assertEqual(health.status, 200)
+        self.assertEqual(health.headers.get("X-Content-Type-Options"), "nosniff")
         state = await self.client.get("/api/state")
         payload = await state.json()
         self.assertEqual(payload["club"]["name"], "Mystrix FC")
@@ -49,6 +54,8 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("MYSTRIX FC", await page.text())
         coach = await self.client.get("/coach")
         self.assertEqual(coach.status, 200)
+        self.assertEqual(coach.headers.get("X-Robots-Tag"), "noindex, nofollow")
+        self.assertEqual(coach.headers.get("X-Frame-Options"), "DENY")
 
     async def test_application_requires_both_images_and_private_coach_review(self):
         form = FormData()
@@ -96,6 +103,17 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(players[0]["display_name"], "Rookie MYX")
         self.assertEqual(players[0]["ovr"], 84)
 
+        invalid_update = await self.client.patch(
+            "/api/coach/players/" + str(players[0]["id"]),
+            json={"ovr": "oitenta"},
+        )
+        self.assertEqual(invalid_update.status, 400)
+        valid_update = await self.client.patch(
+            "/api/coach/players/" + str(players[0]["id"]),
+            json={"ovr": 85, "shirt_number": 10},
+        )
+        self.assertEqual(valid_update.status, 200)
+
         public_skin = await self.client.get(players[0]["skin_url"])
         self.assertEqual(public_skin.status, 200)
 
@@ -131,6 +149,18 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         data = await state.json()
         self.assertEqual(data["tactics"]["formation"], "4-2-3-1")
         self.assertTrue(data["tactics"]["is_live"])
+
+    async def test_coach_login_rate_limits_repeated_failures(self):
+        for _ in range(5):
+            response = await self.client.post(
+                "/api/coach/login", json={"password": "wrong-password"}
+            )
+            self.assertEqual(response.status, 401)
+        blocked = await self.client.post(
+            "/api/coach/login", json={"password": "CI-coach-passphrase-48"}
+        )
+        self.assertEqual(blocked.status, 429)
+        self.assertGreater(int(blocked.headers.get("Retry-After", "0")), 0)
 
     async def test_invalid_image_is_rejected(self):
         form = FormData()
