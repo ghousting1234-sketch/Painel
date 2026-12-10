@@ -626,7 +626,7 @@ async def player_skin(request: web.Request) -> web.Response:
     )
 
 
-async def create_app() -> web.Application:
+def create_app() -> web.Application:
     initialize_database()
     app = web.Application(client_max_size=12 * 1024 * 1024)
     app.router.add_get("/healthz", health)
