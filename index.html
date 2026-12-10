@@ -263,7 +263,7 @@ button{cursor:pointer}
 <div id="public-app">
   <div class="topbar"><nav class="nav">
     <a class="brand" href="#top"><img src="/assets/mystrix-crest.svg" alt="Escudo Mystrix FC"><span><strong>MYSTRIX FC</strong><small>RAGDOLL SOCCER · CLUB</small></span></a>
-    <div class="navlinks"><a href="#taticas">TÁTICA AO VIVO</a><a href="#elenco">ELENCO</a><a href="#tryout">SELETIVA</a></div>
+    <div class="navlinks"><a href="#taticas">TÁTICA AO VIVO</a><a href="#partidas">PARTIDAS</a><a href="#elenco">ELENCO</a><a href="#tryout">SELETIVA</a></div>
     <div class="navright"><a class="btn ghost" href="/coach">Área do técnico ↗</a><a class="btn" href="#tryout">Enviar ficha <span>↗</span></a></div>
   </nav></div>
 
@@ -503,7 +503,7 @@ function matchDateLabel(value){
 }
 function matchEmblem(match){
  if(match.opponent_image_url)return '<div class="match-emblem"><img src="'+esc(match.opponent_image_url)+'" alt="Escudo de '+esc(match.opponent_name)+'" loading="lazy"></div>';
- const initials=String(match.opponent_name||"??").trim().split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
+ const initials=String(match.opponent_name||"??").trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
  return '<div class="match-emblem" aria-label="Sem imagem do adversário">'+esc(initials||"??")+'</div>';
 }
 function publicMatchCard(match,isResult){
