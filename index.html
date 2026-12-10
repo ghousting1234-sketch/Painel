@@ -336,11 +336,6 @@ button{cursor:pointer}
 .workspace-side-foot .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:#39dba2;margin-right:7px}
 .workspace-side-foot small{display:block;margin:8px 0 0 13px;color:#4f6b7e;font-size:7px}
 .coach-main{min-width:0}
-.workspace-topnav{height:42px;display:flex;align-items:center;gap:4px;overflow:auto;border-bottom:1px solid rgba(157,183,208,.11);margin-bottom:20px}
-.workspace-topnav button{height:42px;flex:none;padding:0 13px;background:transparent;border:0;border-bottom:2px solid transparent;color:#8298aa;font-size:8px;font-weight:900;letter-spacing:.13em}
-.workspace-topnav button.active,.workspace-topnav button:hover{color:#7deaff;border-bottom-color:#13c8f4}
-.workspace-topnav-spacer{flex:1}
-.workspace-season{flex:none;color:#547083;font-size:8px;letter-spacing:.16em}
 .workspace-page-header{margin:4px 0 18px}
 .coach-header h1{font-family:"Barlow Condensed";font-size:clamp(32px,3.2vw,46px);letter-spacing:.015em}
 .coach-header p{font-size:10px;color:#8198aa;line-height:1.6}
@@ -452,7 +447,7 @@ button{cursor:pointer}
 .tactic-tools-note{margin-top:14px;color:#657f92;font-size:7px;line-height:1.6}
 @media(max-width:1180px){.tactics-studio-grid{grid-template-columns:185px minmax(0,1fr)}.tactic-tools-panel{grid-column:1/-1;display:grid;grid-template-columns:180px 1fr 160px;gap:12px;align-items:start}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:0}.tactic-color-title{margin-top:0;padding-top:0;border:0}.tactic-tools-note{display:none}}
 @media(max-width:950px){.coach-layout{grid-template-columns:190px minmax(0,1fr)}.workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-dashboard-grid{grid-template-columns:1fr}.workspace-pitch-panel{grid-row:auto}.tactic-field-wrap .field{min-height:390px}}
-@media(max-width:720px){.coach-layout{width:calc(100% - 16px);display:block;margin:8px auto}.coach-side{position:static;min-height:0;display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:4px;margin-bottom:9px;padding:7px}.workspace-brand{flex:none;padding:0 7px 0 2px;margin:0;border:0}.workspace-brand img{width:29px;height:32px}.workspace-brand strong{font-size:14px}.workspace-brand small,.coach-side-label,.workspace-side-foot{display:none}.coach-tab{white-space:nowrap;flex:none;width:auto;padding:10px 9px;font-size:8px}.coach-tab .side-icon{display:none}.workspace-topnav{margin-bottom:14px}.workspace-topnav button{padding:0 10px;font-size:7px}.workspace-season{display:none}.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{min-height:100px}.workspace-kpis .metric b{font-size:31px}.coach-header{align-items:flex-start}.coach-header h1{font-size:32px}.workspace-panel{padding:11px}.dashboard-field-wrap .field{min-height:270px}.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:block}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tactic-field-wrap .field{min-height:290px}.tactic-tools-title small{max-width:none}.tactic-timeline-panel{grid-template-columns:1fr}.reports-grid{grid-template-columns:1fr}.reports-wide{grid-column:auto}.reports-player-row{min-width:490px}.reports-player-table{overflow:auto}.coach-header .live-tag{flex:none}}
+@media(max-width:720px){.coach-layout{width:calc(100% - 16px);display:block;margin:8px auto}.coach-side{position:static;min-height:0;display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:4px;margin-bottom:9px;padding:7px}.workspace-brand{flex:none;padding:0 7px 0 2px;margin:0;border:0}.workspace-brand img{width:29px;height:32px}.workspace-brand strong{font-size:14px}.workspace-brand small,.coach-side-label,.workspace-side-foot{display:none}.coach-tab{white-space:nowrap;flex:none;width:auto;padding:10px 9px;font-size:8px}.coach-tab .side-icon{display:none}.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{min-height:100px}.workspace-kpis .metric b{font-size:31px}.coach-header{align-items:flex-start}.coach-header h1{font-size:32px}.workspace-panel{padding:11px}.dashboard-field-wrap .field{min-height:270px}.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:block}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tactic-field-wrap .field{min-height:290px}.tactic-tools-title small{max-width:none}.tactic-timeline-panel{grid-template-columns:1fr}.reports-grid{grid-template-columns:1fr}.reports-wide{grid-column:auto}.reports-player-row{min-width:490px}.reports-player-table{overflow:auto}.coach-header .live-tag{flex:none}}
 @media(max-width:390px){.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{padding:10px}.tactic-tool{min-height:53px}.tactic-tool span{font-size:6px}.tactics-topbar{gap:4px}.tactics-mode,.tactics-toolbar-action{padding:7px 8px;font-size:7px}}
 </style>
 </head>
@@ -578,15 +573,6 @@ button{cursor:pointer}
       <div class="workspace-side-foot"><span class="pulse"></span> MYX COMMAND SYSTEM <small>CLUB SEASON · 2026</small></div>
     </aside>
     <main class="coach-main">
-      <div class="workspace-topnav">
-        <button class="active" data-go-tab="overview">DASHBOARD</button>
-        <button data-go-tab="matches">FIXTURES</button>
-        <button data-go-tab="squad">PLAYERS</button>
-        <button data-go-tab="tactics">TACTICS</button>
-        <button data-go-tab="reports">ANALYTICS</button>
-        <button data-go-tab="trophies">TROPHIES</button>
-        <span class="workspace-topnav-spacer"></span><span class="workspace-season">MYX / 2026</span>
-      </div>
       <section class="coach-view active" id="coach-view-overview">
         <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / CLUB COMMAND</div><h1>Elite performance analytics.</h1><p>Visão geral do elenco, partidas e organização tática do Mystrix FC.</p></div><span id="overview-updated" class="live-tag off"><i></i> SINCRONIZADO</span></div>
         <div class="coach-metrics workspace-kpis">
@@ -971,7 +957,6 @@ if(!isCoach){
 }
 function showCoachTab(tab){
  document.querySelectorAll("[data-coach-tab]").forEach(x=>x.classList.toggle("active",x.dataset.coachTab===tab));
- document.querySelectorAll(".workspace-topnav [data-go-tab]").forEach(x=>x.classList.toggle("active",x.dataset.goTab===tab));
  document.querySelectorAll(".coach-view").forEach(x=>x.classList.remove("active"));
  const target=$("coach-view-"+tab);if(target)target.classList.add("active");
  if(tab==="tactics"){renderTacticAnnotations();renderTacticsRoster();}
