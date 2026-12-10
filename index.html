@@ -768,6 +768,12 @@ let coachApplications=[];
 let coachSquad=[];
 let tacticalPlayers=[];
 let coachTrophies=[];
+let tacticAnnotations=[];
+let activeDrawingTool="select";
+let activeDrawingColor="#13c8f4";
+let activeDrawingStart=null;
+let tacticFrames=[];
+let activeTacticTeam="home";
 let dragState=null;
 let toastTimer=null;
 
@@ -789,7 +795,8 @@ function playerMarkup(player,coach){
 }
 function renderField(elementId,players,coach){
  const field=$(elementId);if(!field)return;
- const empty=$(coach?"coach-field-empty":"field-empty");
+ const emptyId=elementId==="dashboard-field"?"dashboard-field-empty":(coach?"coach-field-empty":"field-empty");
+ const empty=$(emptyId);
  field.querySelectorAll(".field-player").forEach(x=>x.remove());
  if(empty)empty.style.display=players.length?"none":"flex";
  players.forEach(player=>field.insertAdjacentHTML("beforeend",playerMarkup(player,coach)));
@@ -958,13 +965,17 @@ if(!isCoach){
  $("refresh-matches").addEventListener("click",loadMatches);
  $("trophy-form").addEventListener("submit",createTrophy);
  $("refresh-trophies").addEventListener("click",loadTrophies);
+ bindTacticsStudio();
  toggleCreateMatchScores();
  api("/api/coach/me").then(()=>loadCoachDashboard()).catch(()=>{});
 }
 function showCoachTab(tab){
  document.querySelectorAll("[data-coach-tab]").forEach(x=>x.classList.toggle("active",x.dataset.coachTab===tab));
+ document.querySelectorAll(".workspace-topnav [data-go-tab]").forEach(x=>x.classList.toggle("active",x.dataset.goTab===tab));
  document.querySelectorAll(".coach-view").forEach(x=>x.classList.remove("active"));
  const target=$("coach-view-"+tab);if(target)target.classList.add("active");
+ if(tab==="tactics"){renderTacticAnnotations();renderTacticsRoster();}
+ if(tab==="reports"&&publicState)renderWorkspaceOverview(publicState);
 }
 async function loadCoachDashboard(){
  try{
@@ -975,6 +986,7 @@ async function loadCoachDashboard(){
   $("coach-connection").className="live-tag";
   $("coach-connection").innerHTML="<i></i> CONECTADO";
   await refreshCoachData();
+  await refreshCoachLight();
   clearInterval(window.coachInterval);
   window.coachInterval=setInterval(refreshCoachLight,3200);
  }catch(error){
@@ -990,12 +1002,61 @@ async function refreshCoachLight(){
  try{
   const state=await api("/api/state");
   publicState=state;
-  $("metric-squad").textContent=String(state.players.length).padStart(2,"0");
-  $("metric-formation").textContent=state.tactics.formation;
-  $("metric-trophies").textContent=String((state.trophies||[]).length).padStart(2,"0");
-  $("metric-matches").textContent=String((state.analytics||{}).matches_played||0).padStart(2,"0");
-  if($("coach-view-tactics").classList.contains("active"))renderField("coach-field",tacticalPlayers,true);
- }catch{}
+  renderWorkspaceOverview(state);
+  if($("coach-view-tactics").classList.contains("active")){
+   renderField("coach-field",tacticalPlayers,true);
+   renderTacticAnnotations();
+  }
+ }catch(error){console.warn("Workspace overview:",error.message);}
+}
+function renderWorkspaceOverview(state){
+ if(!state)return;
+ const players=state.players||[];
+ const analytics=state.analytics||{};
+ const matches=state.matches||{recent:[],upcoming:[]};
+ const recent=matches.recent||[];
+ const upcoming=matches.upcoming||[];
+ const count=(id,value)=>{const el=$(id);if(el)el.textContent=String(value??0).padStart(2,"0");};
+ count("metric-squad",players.length);
+ count("metric-matches",analytics.matches_played||0);
+ count("metric-wins",analytics.wins||0);
+ count("metric-goals",analytics.player_goals||0);
+ count("metric-trophies",(state.trophies||[]).length);
+ count("metric-pending",coachApplications.length);
+ count("report-wins",analytics.wins||0);
+ count("report-draws",analytics.draws||0);
+ count("report-losses",analytics.losses||0);
+ count("report-goals-for",analytics.goals_for||0);
+ count("report-goals-against",analytics.goals_against||0);
+ if($("dashboard-formation"))$("dashboard-formation").textContent=state.tactics?.formation||"4-3-3";
+ if($("dashboard-tactic-status"))$("dashboard-tactic-status").textContent=state.tactics?.is_live?"TACTIC BOARD · LIVE":"TACTIC BOARD · WORKSPACE";
+ renderField("dashboard-field",players,false);
+ const recentContainer=$("dashboard-recent-matches");
+ const reportsMatches=$("reports-matches");
+ const matchRows=recent.slice(0,4);
+ const matchMarkup=matchRows.length?matchRows.map(match=>{
+  const name=String(match.opponent_name||"OP").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+  return '<div class="dashboard-match-row"><span class="dashboard-match-badge">'+esc(name||"OP")+'</span><span class="dashboard-match-name">'+esc(match.opponent_name)+'<small>'+esc(match.competition||"Partida")+' · '+esc(matchDateLabel(match.match_date))+'</small></span><b class="dashboard-match-score">'+Number(match.score_for)+'–'+Number(match.score_against)+'</b></div>';
+ }).join(""):'<div class="match-empty">Nenhuma partida finalizada. Cadastre um resultado em Fixtures.</div>';
+ if(recentContainer)recentContainer.innerHTML=matchMarkup;
+ if(reportsMatches)reportsMatches.innerHTML=matchRows.length?matchMarkup:'<div class="match-empty">Sem partidas finalizadas.</div>';
+ const next=$("dashboard-next-match");
+ if(next){
+  const match=upcoming[0];
+  next.innerHTML=match?'<div class="dashboard-match-row"><span class="dashboard-match-badge">VS</span><span class="dashboard-match-name">'+esc(match.opponent_name)+'<small>'+esc(match.competition||"Próximo confronto")+' · '+esc(matchDateLabel(match.match_date))+'</small></span><b class="dashboard-match-score">MYX</b></div>':'<div class="match-empty">Nenhuma partida agendada.</div>';
+ }
+ const records=[["VITÓRIAS",analytics.wins||0],["EMPATES",analytics.draws||0],["DERROTAS",analytics.losses||0],["GOLS FEITOS",analytics.goals_for||0],["GOLS SOFRIDOS",analytics.goals_against||0]];
+ const max=Math.max(1,...records.map(x=>Number(x[1])));
+ const recordHtml=records.map(([label,value])=>'<div class="dash-record-line"><span>'+label+'</span><div class="dash-record-track"><div class="dash-record-fill" style="width:'+Math.max(0,Math.min(100,Number(value)/max*100))+'%"></div></div><b>'+Number(value)+'</b></div>').join("");
+ if($("dashboard-record-chart"))$("dashboard-record-chart").innerHTML=recordHtml||'<div class="match-empty">Sem dados suficientes.</div>';
+ const scorerHtml=(analytics.top_scorers||[]).slice(0,5).map((player,i)=>'<div class="dashboard-scorer-row"><span>#'+(i+1)+'</span><strong>'+esc(player.display_name)+'</strong><b>'+Number(player.goals)+'<small>GOLS</small></b><b>'+Number(player.assists)+'<small>AST</small></b></div>').join("");
+ if($("dashboard-scorers"))$("dashboard-scorers").innerHTML=scorerHtml||'<div class="match-empty">Atualize gols e assistências em Players.</div>';
+ const positions=["Goleiro","Defensor","Meio-campo","Atacante"];
+ const positionCounts=positions.map(position=>players.filter(p=>p.primary_position===position).length);
+ const positionMax=Math.max(1,...positionCounts);
+ if($("dashboard-position-chart"))$("dashboard-position-chart").innerHTML=positions.map((position,i)=>'<div class="position-column"><b>'+positionCounts[i]+'</b><i style="height:'+Math.max(6,positionCounts[i]/positionMax*54)+'px"></i><small>'+position.replace("-campo","")+'</small></div>').join("");
+ const playerRows=players.slice().sort((a,b)=>(Number(b.goals||0)-Number(a.goals||0))||(Number(b.assists||0)-Number(a.assists||0))).slice(0,30);
+ if($("reports-player-table"))$("reports-player-table").innerHTML='<div class="reports-player-row head"><span>JOGADOR</span><span>OVR</span><span>GOLS</span><span>AST</span><span>JOGOS</span></div>'+(playerRows.length?playerRows.map(player=>'<div class="reports-player-row"><span>'+esc(player.display_name)+' <small style="color:#6d8da1">'+esc(player.club_id||"")+'</small></span><b>'+ (player.ovr==null?"—":Number(player.ovr)) +'</b><b>'+Number(player.goals||0)+'</b><b>'+Number(player.assists||0)+'</b><b>'+Number(player.matches_played||0)+'</b></div>').join(""):'<div class="match-empty">Nenhum atleta ativo.</div>');
 }
 async function loadApplications(){
  try{
@@ -1142,14 +1203,142 @@ async function savePlayer(button){
   await loadSquad();await refreshPublic();
  }catch(error){toast(error.message);button.disabled=false;}
 }
+function renderTacticsRoster(){
+ const list=$("tactics-roster-list");
+ if(!list)return;
+ $("tactic-roster-count").textContent=String(tacticalPlayers.length).padStart(2,"0");
+ list.innerHTML=tacticalPlayers.length?tacticalPlayers.map(player=>'<div class="tactic-roster-chip" data-tactic-player="'+Number(player.id)+'"><img src="'+esc(player.skin_url)+'" alt=""><span>'+esc(player.display_name)+'</span><b>#'+(player.shirt_number||"—")+'</b></div>').join(""):'<div class="match-empty">Aprove atletas para montar o campo.</div>';
+ list.querySelectorAll("[data-tactic-player]").forEach(chip=>chip.addEventListener("click",()=>{
+  const token=$("coach-field").querySelector('[data-player-id="'+Number(chip.dataset.tacticPlayer)+'"]');
+  if(token){token.scrollIntoView({block:"nearest",behavior:"smooth"});token.classList.add("tactic-player-focus");setTimeout(()=>token.classList.remove("tactic-player-focus"),1100);}
+ }));
+}
+function tacticSvgPoint(event){
+ const svg=$("tactics-drawing-layer");
+ const rect=svg.getBoundingClientRect();
+ return {x:Math.max(0,Math.min(100,((event.clientX-rect.left)/rect.width)*100)),y:Math.max(0,Math.min(100,((event.clientY-rect.top)/rect.height)*100))};
+}
+function renderTacticAnnotations(){
+ const layer=$("tactics-drawing-layer");
+ if(!layer)return;
+ const width=Number($("tactic-line-width")?.value||3);
+ layer.innerHTML=tacticAnnotations.map(item=>{
+  const x1=Number(item.x1)*10,y1=Number(item.y1)*6,x2=Number(item.x2)*10,y2=Number(item.y2)*6;
+  const color=esc(item.color||"#13c8f4");
+  if(item.tool==="circle"){
+   const rx=Math.max(5,Math.abs(x2-x1)/2),ry=Math.max(5,Math.abs(y2-y1)/2);
+   return '<ellipse cx="'+((x1+x2)/2)+'" cy="'+((y1+y2)/2)+'" rx="'+rx+'" ry="'+ry+'" fill="'+color+'" fill-opacity=".08" stroke="'+color+'" stroke-width="'+width+'"/>';
+  }
+  if(item.tool==="box"||item.tool==="zone"){
+   const x=Math.min(x1,x2),y=Math.min(y1,y2),w=Math.max(3,Math.abs(x2-x1)),h=Math.max(3,Math.abs(y2-y1));
+   return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" fill-opacity="'+(item.tool==="zone"?.22:.04)+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+(item.tool==="zone"?"8 6":"none")+'"/>';
+  }
+  if(item.tool==="text")return '<text x="'+x1+'" y="'+y1+'" fill="'+color+'" font-size="22" font-weight="900" paint-order="stroke" stroke="#06111b" stroke-width="4">'+esc(item.label||"PLANO")+'</text>';
+  if(item.tool==="arrow"){
+   const angle=Math.atan2(y2-y1,x2-x1),len=18;
+   const ax=x2-len*Math.cos(angle-.48),ay=y2-len*Math.sin(angle-.48),bx=x2-len*Math.cos(angle+.48),by=y2-len*Math.sin(angle+.48);
+   return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/><polygon points="'+x2+','+y2+' '+ax+','+ay+' '+bx+','+by+'" fill="'+color+'"/>';
+  }
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round" '+(item.tool==="draw"?'stroke-dasharray="4 2"':"")+'/>';
+ }).join("");
+ $("tactic-drawing-count").textContent=tacticAnnotations.length+" MARKINGS";
+}
+function addTacticAnnotation(start,end,label){
+ tacticAnnotations.push({tool:activeDrawingTool,x1:start.x,y1:start.y,x2:end.x,y2:end.y,color:activeDrawingColor,...(activeDrawingTool==="text"?{label}: {})});
+ renderTacticAnnotations();
+}
+function selectDrawingTool(tool){
+ activeDrawingTool=tool;
+ document.querySelectorAll("[data-drawing-tool]").forEach(button=>button.classList.toggle("active",button.dataset.drawingTool===tool));
+ const hint=$("active-tool-label");
+ if(hint)hint.textContent="TOOL · "+tool.toUpperCase();
+ const layer=$("tactics-drawing-layer");
+ if(layer)layer.classList.toggle("drawing-enabled",tool!=="select");
+}
+function bindTacticsStudio(){
+ document.querySelectorAll("[data-drawing-tool]").forEach(button=>button.addEventListener("click",()=>selectDrawingTool(button.dataset.drawingTool)));
+ document.querySelectorAll("[data-mark-color]").forEach(button=>button.addEventListener("click",()=>{
+  activeDrawingColor=button.dataset.markColor;
+  document.querySelectorAll("[data-mark-color]").forEach(item=>item.classList.toggle("active",item===button));
+ }));
+ document.querySelectorAll("[data-pitch-mode]").forEach(button=>button.addEventListener("click",()=>{
+  const mode=button.dataset.pitchMode;
+  document.querySelectorAll("[data-pitch-mode]").forEach(item=>item.classList.toggle("active",item===button));
+  $("tactic-field-wrap").classList.toggle("pitch-3d",mode==="3d");
+ }));
+ $("toggle-ball").addEventListener("click",()=>{
+  $("tactic-ball-marker").classList.toggle("hidden-ball");
+  const hidden=$("tactic-ball-marker").classList.contains("hidden-ball");
+  $("toggle-ball").textContent=hidden?"◉ Show Ball":"◉ Hide Ball";
+ });
+ $("toggle-timeline").addEventListener("click",()=>$("tactic-timeline-panel").classList.toggle("hidden"));
+ $("team-color").addEventListener("input",event=>{
+  $("team-color-label").textContent=activeTacticTeam==="home"?"MYX COLOR":"RIVAL COLOR";
+  $("coach-field").style.setProperty("--team-accent",event.target.value);
+ });
+ document.querySelectorAll("[data-tactic-team]").forEach(button=>button.addEventListener("click",()=>{
+  activeTacticTeam=button.dataset.tacticTeam;
+  document.querySelectorAll("[data-tactic-team]").forEach(item=>item.classList.toggle("active",item===button));
+  const color=activeTacticTeam==="home"?"#12c8f2":"#ff5364";
+  $("team-color").value=color;$("team-color").dispatchEvent(new Event("input"));
+  toast(activeTacticTeam==="home"?"MYX team selected.":"Rival drawing color selected.");
+ }));
+ $("tactic-line-width").addEventListener("change",renderTacticAnnotations);
+ $("clear-tactic-drawings").addEventListener("click",()=>{
+  if(!tacticAnnotations.length)return;
+  if(!confirm("Limpar todas as marcações deste quadro?"))return;
+  tacticAnnotations=[];renderTacticAnnotations();
+ });
+ const layer=$("tactics-drawing-layer");
+ layer.addEventListener("pointerdown",event=>{
+  if(activeDrawingTool==="select")return;
+  event.preventDefault();
+  const point=tacticSvgPoint(event);
+  if(activeDrawingTool==="text"){
+   const label=prompt("Texto para colocar no campo:","PRESSING");
+   if(label&&label.trim())addTacticAnnotation(point,point,label.trim().slice(0,36));
+   return;
+  }
+  activeDrawingStart=point;
+  layer.setPointerCapture(event.pointerId);
+ });
+ layer.addEventListener("pointerup",event=>{
+  if(!activeDrawingStart)return;
+  const end=tacticSvgPoint(event);
+  const start=activeDrawingStart;activeDrawingStart=null;
+  if(Math.abs(end.x-start.x)+Math.abs(end.y-start.y)<1.2)return;
+  addTacticAnnotation(start,end);
+ });
+ layer.addEventListener("pointercancel",()=>{activeDrawingStart=null;});
+ $("add-timeline-frame").addEventListener("click",()=>{
+  tacticFrames.push({positions:tacticalPlayers.map(player=>({id:Number(player.id),x:Number(player.x),y:Number(player.y)})),annotations:JSON.parse(JSON.stringify(tacticAnnotations))});
+  const slider=$("timeline-slider");slider.max=String(tacticFrames.length);slider.value=String(tacticFrames.length);
+  $("timeline-status").textContent="Keyframe "+String(tacticFrames.length).padStart(2,"0")+" · sessão atual";
+  toast("Keyframe adicionado à timeline desta sessão.");
+ });
+ $("timeline-slider").addEventListener("input",event=>{
+  const frame=tacticFrames[Number(event.target.value)-1];
+  if(!frame){$("timeline-status").textContent="Board atual · 00:00";return;}
+  const byId=new Map(frame.positions.map(item=>[item.id,item]));
+  tacticalPlayers=tacticalPlayers.map(player=>({...player,...(byId.get(Number(player.id))||{})}));
+  tacticAnnotations=JSON.parse(JSON.stringify(frame.annotations));
+  renderField("coach-field",tacticalPlayers,true);renderTacticAnnotations();
+  $("timeline-status").textContent="Keyframe "+String(event.target.value).padStart(2,"0")+" · sessão atual";
+ });
+ selectDrawingTool("select");
+}
 async function loadTactics(){
  try{
   const data=await api("/api/coach/tactics");
   $("formation-select").value=data.formation;
   $("tactics-live").checked=data.is_live;
   tacticalPlayers=data.players||[];
+  tacticAnnotations=Array.isArray(data.annotations)?data.annotations:[];
   renderField("coach-field",tacticalPlayers,true);
+  renderTacticAnnotations();
+  renderTacticsRoster();
   $("tactics-last-update").textContent=data.updated_at?"Última publicação · "+new Date(data.updated_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Sem alterações recentes.";
+  $("tactic-drawing-count").textContent=tacticAnnotations.length+" MARKINGS";
  }catch(error){toast(error.message);}
 }
 function bindDragging(field){
@@ -1177,23 +1366,25 @@ function bindDragging(field){
 }
 async function saveTactics(){
  const button=$("save-tactics");
- button.disabled=true;button.textContent="PUBLICANDO...";
+ button.disabled=true;button.textContent="SAVING...";
  try{
-  const result=await api("/api/coach/tactics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({formation:$("formation-select").value,is_live:$("tactics-live").checked,positions:tacticalPlayers.map(p=>({id:Number(p.id),x:Number(p.x),y:Number(p.y)}))})});
+  const result=await api("/api/coach/tactics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({formation:$("formation-select").value,is_live:$("tactics-live").checked,positions:tacticalPlayers.map(p=>({id:Number(p.id),x:Number(p.x),y:Number(p.y)})),annotations:tacticAnnotations})});
   toast(result.is_live?"Tática ao vivo publicada.":"Posicionamento salvo.");
   $("tactics-save-status").className="live-tag";
   $("tactics-save-status").innerHTML="<i></i> PUBLICADO";
   $("tactics-last-update").textContent="Publicado agora · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   await refreshCoachLight();await refreshPublic();
  }catch(error){toast(error.message);}
- finally{button.disabled=false;button.textContent="Publicar posicionamento ↗";}
+ finally{button.disabled=false;button.textContent="Save Board ↗";}
 }
 function resetTactics(){
  const groups={"Goleiro":[[50,91]],"Defensor":[[20,73],[40,73],[60,73],[80,73]],"Meio-campo":[[25,51],[50,51],[75,51],[38,43],[62,43]],"Atacante":[[25,25],[50,21],[75,25],[39,29],[61,29]]};
  const counts={};
  tacticalPlayers.forEach(p=>{const role=p.primary_position;const list=groups[role]||groups["Meio-campo"];const index=counts[role]||0;const point=list[index%list.length];p.x=point[0];p.y=point[1];counts[role]=index+1;});
  renderField("coach-field",tacticalPlayers,true);
- toast("Posições reorganizadas. Clique em publicar para atualizar o site.");
+ renderTacticAnnotations();
+ renderTacticsRoster();
+ toast("Formação reorganizada. Salve o board para publicar.");
 }
 </script>
 </body>
