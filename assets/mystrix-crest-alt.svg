@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 620" role="img" aria-labelledby="title">
+<title id="title">Escudo alternativo Mystrix FC — Águia Cibernética</title>
+<defs>
+ <linearGradient id="steel" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#fff"/><stop offset=".3" stop-color="#9eafc4"/><stop offset=".56" stop-color="#f4fbff"/><stop offset="1" stop-color="#526c87"/></linearGradient>
+ <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#adffff"/><stop offset=".36" stop-color="#16d8ff"/><stop offset=".72" stop-color="#1688ff"/><stop offset="1" stop-color="#0750be"/></linearGradient>
+ <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#173a62"/><stop offset=".55" stop-color="#07182c"/><stop offset="1" stop-color="#020711"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M260 12 312 65 376 38 386 104 470 83 441 165 503 207 478 406 432 479 260 603 88 479 42 406 17 207 79 165 50 83 134 104 144 38 208 65Z" fill="#020813" stroke="url(#ice)" stroke-width="10" stroke-linejoin="round"/>
+<path d="M260 35 309 85 370 61 378 125 453 107 429 177 480 214 457 396 415 461 260 573 105 461 63 396 40 214 91 177 67 107 142 125 150 61 211 85Z" fill="url(#night)" stroke="url(#steel)" stroke-width="5"/>
+<path d="M260 47 281 88 260 111 239 88Z" fill="url(#ice)" filter="url(#glow)"/>
+<!-- Asa esquerda -->
+<path d="M239 204 40 116 62 188 19 174 54 258 29 253 90 338 127 315 173 350 217 292Z" fill="url(#steel)" stroke="#06111f" stroke-width="9" stroke-linejoin="round"/>
+<path d="M210 213 75 155 104 220 67 211 105 281 88 279 137 321 175 301 209 276Z" fill="#0b2340" stroke="url(#ice)" stroke-width="5"/>
+<path d="M219 255 116 230 149 279 121 273 169 317 207 299Z" fill="url(#ice)" opacity=".9"/>
+<!-- Asa direita -->
+<path d="M281 204 480 116 458 188 501 174 466 258 491 253 430 338 393 315 347 350 303 292Z" fill="url(#steel)" stroke="#06111f" stroke-width="9" stroke-linejoin="round"/>
+<path d="M310 213 445 155 416 220 453 211 415 281 432 279 383 321 345 301 311 276Z" fill="#0b2340" stroke="url(#ice)" stroke-width="5"/>
+<path d="M301 255 404 230 371 279 399 273 351 317 313 299Z" fill="url(#ice)" opacity=".9"/>
+<!-- Cabeça da águia -->
+<path d="M260 118 307 149 352 138 330 180 366 203 322 232 349 275 303 281 286 333 260 308 234 333 217 281 171 275 198 232 154 203 190 180 168 138 213 149Z" fill="#061525" stroke="url(#steel)" stroke-width="7" stroke-linejoin="round"/>
+<path d="M260 126 283 164 324 159 298 190 326 206 286 228 303 262 266 262 260 296 247 262 217 262 234 228 194 206 222 190 196 159 237 164Z" fill="url(#steel)" stroke="#0a1a2a" stroke-width="5"/>
+<path d="M260 138 274 181 260 202 246 181Z" fill="url(#ice)" filter="url(#glow)"/>
+<path d="M220 205 255 214 232 226 205 225Z" fill="url(#ice)" stroke="#06111f" stroke-width="4"/>
+<path d="M300 205 265 214 288 226 315 225Z" fill="url(#ice)" stroke="#06111f" stroke-width="4"/>
+<path d="m260 222 31 28-31 28-31-28Z" fill="#06111f" stroke="url(#ice)" stroke-width="4"/>
+<path d="m260 247 46 22-46 19-46-19Z" fill="url(#steel)" stroke="#06111f" stroke-width="5"/>
+<!-- Banner -->
+<path d="M48 352 472 352 449 430 260 456 71 430Z" fill="#020914" stroke="url(#ice)" stroke-width="8" stroke-linejoin="round"/>
+<path d="M67 365 453 365 436 420 260 443 84 420Z" fill="url(#night)" stroke="url(#steel)" stroke-width="3"/>
+<text x="260" y="412" fill="#f3fbff" stroke="#06111f" stroke-width="2" paint-order="stroke" font-family="Arial,sans-serif" font-size="41" font-weight="900" letter-spacing="1.5" text-anchor="middle">MYSTRIX FC</text>
+<!-- shield base, ball and monogram -->
+<path d="M76 438 260 462 444 438 413 495 260 576 107 495Z" fill="#061425" stroke="url(#steel)" stroke-width="5"/>
+<circle cx="260" cy="498" r="43" fill="url(#steel)" stroke="url(#ice)" stroke-width="5"/>
+<path d="m260 465 15 11-6 17h-18l-6-17Zm-31 34 17-3 10 16-12 15-16-8Zm62 0-17-3-10 16 12 15 16-8Zm-31 25-10-12 10-11 10 11Z" fill="#071426" stroke="#071426" stroke-width="2"/>
+<path d="M260 549v-22m-17 0h34" stroke="url(#ice)" stroke-width="7" stroke-linecap="round"/>
+<path d="M206 580 260 608 314 580" fill="none" stroke="url(#ice)" stroke-width="7" stroke-linecap="round"/>
+</svg>
