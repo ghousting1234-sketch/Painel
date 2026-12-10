@@ -716,6 +716,8 @@ if(!isCoach){
  $("match-form").addEventListener("submit",createMatch);
  $("match-status").addEventListener("change",toggleCreateMatchScores);
  $("refresh-matches").addEventListener("click",loadMatches);
+ $("trophy-form").addEventListener("submit",createTrophy);
+ $("refresh-trophies").addEventListener("click",loadTrophies);
  toggleCreateMatchScores();
  api("/api/coach/me").then(()=>loadCoachDashboard()).catch(()=>{});
 }
@@ -741,7 +743,7 @@ async function loadCoachDashboard(){
  }
 }
 async function refreshCoachData(){
- await Promise.all([loadApplications(),loadSquad(),loadTactics(),loadMatches()]);
+ await Promise.all([loadApplications(),loadSquad(),loadTactics(),loadMatches(),loadTrophies()]);
  $("overview-updated").textContent="ATUALIZADO · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 }
 async function refreshCoachLight(){
@@ -783,6 +785,39 @@ function coachMatchCard(match){
  const statusLabel=match.status==="completed"?"FINALIZADA":match.status==="cancelled"?"CANCELADA":"AGENDADA";
  const image=match.opponent_image_url?'<div class="match-emblem"><img src="'+esc(match.opponent_image_url)+'" alt=""></div>':'<div class="match-emblem">'+esc(String(match.opponent_name).trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase())+'</div>';
  return '<article class="coach-match-card" data-match-id="'+Number(match.id)+'"><div class="coach-match-card-head">'+image+'<div><strong>'+esc(match.opponent_name)+'</strong><small>'+statusLabel+' · '+esc(matchDateLabel(match.match_date))+(match.status==="completed"?" · PLACAR "+Number(match.score_for)+" × "+Number(match.score_against):"")+'</small></div></div><div class="match-editor"><div><label>Adversário</label><input data-match-opponent maxlength="80" value="'+esc(match.opponent_name)+'"></div><div><label>Data</label><input data-match-date type="date" value="'+esc(date)+'"></div><div><label>Competição</label><input data-match-competition maxlength="80" value="'+esc(match.competition||"")+'"></div><div><label>Local / servidor</label><input data-match-venue maxlength="100" value="'+esc(match.venue||"")+'"></div><div><label>Situação</label><select data-match-status><option value="scheduled" '+(match.status==="scheduled"?"selected":"")+'>Agendada</option><option value="completed" '+(match.status==="completed"?"selected":"")+'>Finalizada</option><option value="cancelled" '+(match.status==="cancelled"?"selected":"")+'>Cancelada</option></select></div><div><label>Placar · Mystrix × rival</label><div class="match-editor-scores"><input data-match-score-for type="number" min="0" max="99" placeholder="MYX" value="'+(match.score_for==null?"":Number(match.score_for))+'"><input data-match-score-against type="number" min="0" max="99" placeholder="Rival" value="'+(match.score_against==null?"":Number(match.score_against))+'"></div></div><div class="match-editor-actions"><button type="button" class="btn small" data-save-match="'+Number(match.id)+'">Salvar partida</button><button type="button" class="btn danger small" data-delete-match="'+Number(match.id)+'">Excluir</button></div></div></article>';
+}
+async function loadTrophies(){
+ try{
+  coachTrophies=await api("/api/coach/trophies");
+  const metric=$("metric-trophies");
+  if(metric)metric.textContent=String(coachTrophies.length).padStart(2,"0");
+  $("coach-trophy-list").innerHTML=coachTrophies.length?coachTrophies.map(trophy=>'<article class="coach-trophy-item" data-trophy-id="'+Number(trophy.id)+'"><div class="trophy-art">'+trophyArt(trophy)+'</div><div><strong>'+esc(trophy.name)+'</strong><small>'+trophyPlacementLabel(trophy.placement)+' · '+esc(trophy.competition||"Mystrix FC")+' · '+esc(trophy.season||"Sem temporada")+'</small></div><button class="btn danger small" type="button" data-delete-trophy="'+Number(trophy.id)+'">Excluir</button></article>').join(""):'<div class="match-empty">Nenhuma conquista cadastrada ainda.</div>';
+  $("coach-trophy-list").querySelectorAll("[data-delete-trophy]").forEach(button=>button.addEventListener("click",()=>removeTrophy(button)));
+ }catch(error){$("coach-trophy-list").innerHTML='<div class="form-message error show">'+esc(error.message)+'</div>';}
+}
+async function createTrophy(event){
+ event.preventDefault();
+ const form=$("trophy-form");
+ const button=$("create-trophy-button");
+ const message=$("trophy-form-message");
+ button.disabled=true;button.textContent="REGISTRANDO...";
+ message.className="form-message";message.textContent="";
+ try{
+  const result=await api("/api/coach/trophies",{method:"POST",body:new FormData(form)});
+  message.className="form-message success show";message.textContent=result.message;
+  form.reset();await loadTrophies();await refreshPublic();
+ }catch(error){message.className="form-message error show";message.textContent=error.message;}
+ finally{button.disabled=false;button.textContent="Adicionar à galeria ↗";}
+}
+async function removeTrophy(button){
+ const item=button.closest("[data-trophy-id]");
+ const name=item.querySelector("strong").textContent;
+ if(!confirm("Remover o troféu "+name+" da galeria oficial?"))return;
+ button.disabled=true;
+ try{
+  await api("/api/coach/trophies/"+Number(button.dataset.deleteTrophy),{method:"DELETE"});
+  toast("Troféu removido da galeria.");await loadTrophies();await refreshPublic();
+ }catch(error){toast(error.message);button.disabled=false;}
 }
 async function loadMatches(){
  try{
@@ -841,17 +876,29 @@ async function loadSquad(){
  try{
   coachSquad=await api("/api/coach/squad");
   $("metric-squad").textContent=String(coachSquad.filter(p=>p.status==="active").length).padStart(2,"0");
-  $("squad-rows").innerHTML=coachSquad.length?coachSquad.map(p=>'<tr data-squad-row="'+Number(p.id)+'"><td><img class="mini-avatar" src="'+esc(p.skin_url)+'" alt=""><b>'+esc(p.display_name)+'</b><br><small style="color:var(--muted)">@'+esc(p.roblox_username)+'</small></td><td><select data-position><option '+(p.primary_position==="Goleiro"?"selected":"")+'>Goleiro</option><option '+(p.primary_position==="Defensor"?"selected":"")+'>Defensor</option><option '+(p.primary_position==="Meio-campo"?"selected":"")+'>Meio-campo</option><option '+(p.primary_position==="Atacante"?"selected":"")+'>Atacante</option></select></td><td><input data-shirt type="number" min="1" max="99" value="'+(p.shirt_number||"")+'"></td><td><input data-ovr type="number" min="1" max="99" value="'+(p.ovr||"")+'"></td><td><select data-status><option value="active" '+(p.status==="active"?"selected":"")+'>Ativo</option><option value="inactive" '+(p.status==="inactive"?"selected":"")+'>Fora do elenco</option></select></td><td><button class="btn ghost small" data-save-player="'+Number(p.id)+'">Salvar</button></td></tr>').join(""):'<tr><td colspan="6" style="color:var(--muted)">Ainda não há atletas aprovados.</td></tr>';
+  $("squad-rows").innerHTML=coachSquad.length?coachSquad.map(p=>'<tr data-squad-row="'+Number(p.id)+'"><td><img class="mini-avatar" src="'+esc(p.skin_url)+'" alt=""><b>'+esc(p.display_name)+'</b><br><small style="color:var(--muted)">@'+esc(p.roblox_username)+'</small><br><small style="color:#87dff7">MYX-'+String(p.id).padStart(6,"0")+'</small></td><td><select data-position><option '+(p.primary_position==="Goleiro"?"selected":"")+' value="Goleiro">Goleiro</option><option '+(p.primary_position==="Defensor"?"selected":"")+' value="Defensor">Defensor</option><option '+(p.primary_position==="Meio-campo"?"selected":"")+' value="Meio-campo">Meio-campo</option><option '+(p.primary_position==="Atacante"?"selected":"")+' value="Atacante">Atacante</option></select></td><td><input data-shirt type="number" min="1" max="99" value="'+(p.shirt_number||"")+'"></td><td><input data-ovr type="number" min="1" max="99" value="'+(p.ovr==null?"":p.ovr)+'"></td><td><select data-card-type class="card-type-select"><option value="Classic" '+((p.card_type||"Classic")==="Classic"?"selected":"")+'>Classic</option><option value="Rare" '+(p.card_type==="Rare"?"selected":"")+'>Rare</option><option value="Elite" '+(p.card_type==="Elite"?"selected":"")+'>Elite</option><option value="Legend" '+(p.card_type==="Legend"?"selected":"")+'>Legend</option></select></td><td><div class="stats-cell"><input data-goals type="number" min="0" max="9999" title="Gols" value="'+Number(p.goals||0)+'" aria-label="Gols"><input data-assists type="number" min="0" max="9999" title="Assistências" value="'+Number(p.assists||0)+'" aria-label="Assistências"><input data-matches-played type="number" min="0" max="9999" title="Partidas" value="'+Number(p.matches_played||0)+'" aria-label="Partidas"></div><small style="color:var(--muted)">Gols / Assistências / Jogos</small></td><td><select data-status><option value="active" '+(p.status==="active"?"selected":"")+'>Ativo</option><option value="inactive" '+(p.status==="inactive"?"selected":"")+'>Fora do elenco</option></select></td><td><button class="btn ghost small" data-save-player="'+Number(p.id)+'">Salvar</button></td></tr>').join(""):'<tr><td colspan="8" style="color:var(--muted)">Ainda não há atletas aprovados.</td></tr>';
   $("squad-rows").querySelectorAll("[data-save-player]").forEach(button=>button.addEventListener("click",()=>savePlayer(button)));
- }catch(error){$("squad-rows").innerHTML='<tr><td colspan="6">'+esc(error.message)+'</td></tr>';}
+ }catch(error){$("squad-rows").innerHTML='<tr><td colspan="8">'+esc(error.message)+'</td></tr>';}
 }
 async function savePlayer(button){
  const row=button.closest("tr");
  const id=Number(button.dataset.savePlayer);
- const body={primary_position:row.querySelector("[data-position]").value,shirt_number:row.querySelector("[data-shirt]").value,ovr:row.querySelector("[data-ovr]").value,status:row.querySelector("[data-status]").value};
+ const body={
+  primary_position:row.querySelector("[data-position]").value,
+  shirt_number:row.querySelector("[data-shirt]").value,
+  ovr:row.querySelector("[data-ovr]").value,
+  card_type:row.querySelector("[data-card-type]").value,
+  goals:row.querySelector("[data-goals]").value,
+  assists:row.querySelector("[data-assists]").value,
+  matches_played:row.querySelector("[data-matches-played]").value,
+  status:row.querySelector("[data-status]").value
+ };
  button.disabled=true;
- try{await api("/api/coach/players/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});toast("Cadastro do atleta atualizado.");await loadSquad();await refreshPublic();}
- catch(error){toast(error.message);button.disabled=false;}
+ try{
+  await api("/api/coach/players/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  toast("Perfil e estatísticas do atleta atualizados.");
+  await loadSquad();await refreshPublic();
+ }catch(error){toast(error.message);button.disabled=false;}
 }
 async function loadTactics(){
  try{
