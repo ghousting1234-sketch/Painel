@@ -738,6 +738,23 @@ async def public_state(request: web.Request) -> web.Response:
         matches = public_matches(conn)
         trophies = public_trophies(conn)
         analytics = club_analytics(conn, players)
+        competition_rows = conn.execute("SELECT * FROM competitions WHERE status='active' ORDER BY season DESC,name").fetchall()
+        completed_rows = conn.execute("SELECT * FROM matches WHERE status='completed'").fetchall()
+        competitions = []
+        for comp in competition_rows:
+            table = {}
+            for match in completed_rows:
+                if (match["competition"] or "").casefold() != comp["name"].casefold():
+                    continue
+                home = table.setdefault("Mystrix FC", {"club":"Mystrix FC","played":0,"wins":0,"draws":0,"losses":0,"gf":0,"ga":0,"points":0})
+                away = table.setdefault(match["opponent_name"], {"club":match["opponent_name"],"played":0,"wins":0,"draws":0,"losses":0,"gf":0,"ga":0,"points":0})
+                sf, sa = int(match["score_for"] or 0), int(match["score_against"] or 0)
+                for team,gf,ga in ((home,sf,sa),(away,sa,sf)):
+                    team["played"] += 1; team["gf"] += gf; team["ga"] += ga
+                    if gf>ga: team["wins"] += 1; team["points"] += 3
+                    elif gf==ga: team["draws"] += 1; team["points"] += 1
+                    else: team["losses"] += 1
+            competitions.append({**dict(comp),"standings":sorted(table.values(),key=lambda x:(-x["points"],-(x["gf"]-x["ga"]),-x["gf"],x["club"].casefold()))})
     return json_response({
         "club": {
             "name": "Mystrix FC",
@@ -752,6 +769,7 @@ async def public_state(request: web.Request) -> web.Response:
         },
         "matches": matches,
         "trophies": trophies,
+        "competitions": competitions,
         "analytics": analytics,
         "stats": {
             "players": len(players),
