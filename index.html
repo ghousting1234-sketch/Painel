@@ -199,6 +199,28 @@ button{cursor:pointer}
 .trophy-card h3{margin:7px 0 4px;color:#f1f8ff;font:900 22px/1.1 "Barlow Condensed";text-transform:uppercase}
 .trophy-card p{margin:0;color:#91a8bd;font-size:9px;line-height:1.55}
 .trophy-card .trophy-season{margin-top:8px;color:#d6e7f5;font-size:10px;font-weight:800}
+.trophy-featured{position:relative;display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);align-items:center;gap:24px;min-height:210px;margin:18px 0;padding:24px 30px;overflow:hidden;border:1px solid rgba(190,211,230,.32);border-radius:18px;background:radial-gradient(ellipse at 22% 50%,rgba(29,143,180,.26),transparent 48%),linear-gradient(115deg,#152b3d,#071321 72%);box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 45px rgba(0,0,0,.25)}
+.trophy-featured:after{content:"MYX";position:absolute;right:18px;bottom:-55px;color:rgba(255,255,255,.035);font:900 180px "Barlow Condensed";pointer-events:none}
+.trophy-featured-art{display:flex;align-items:center;justify-content:center;min-height:155px;position:relative;z-index:1}
+.trophy-featured-art img{width:100%;max-width:190px;height:155px;object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
+.trophy-featured-art .trophy-art-default{font-size:104px}
+.trophy-featured-copy{position:relative;z-index:1}
+.trophy-featured-copy small{color:#8deaff;font-size:9px;font-weight:900;letter-spacing:.18em}
+.trophy-featured-copy h3{margin:8px 0;color:#f4f9ff;font:900 clamp(28px,4vw,42px)/.98 "Barlow Condensed";text-transform:uppercase}
+.trophy-featured-copy p{margin:5px 0;color:#a9bdce;font-size:12px}
+.trophy-featured-copy .trophy-featured-season{color:#e4f7ff;font-weight:800}
+.trophy-archive-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:28px 0 14px}
+.trophy-archive-head h3{margin:4px 0 0;color:#f0f7ff;font:900 27px "Barlow Condensed"}
+.trophy-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.trophy-filters label{color:#819bb0;font-size:8px;font-weight:900;letter-spacing:.1em}
+.trophy-filters select{max-width:150px;padding:9px;border:1px solid rgba(174,205,235,.2);border-radius:8px;background:#081827;color:#e8f5ff;font-size:10px}
+.trophy-season-group{margin:18px 0 25px}
+.trophy-season-heading{display:flex;align-items:center;gap:12px;margin-bottom:11px;color:#9feeff;font:900 17px "Barlow Condensed";letter-spacing:.12em}
+.trophy-season-heading:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(19,200,244,.35),transparent)}
+.trophy-season-group .trophy-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trophy-card{transition:transform .2s ease,border-color .2s ease}
+.trophy-card:hover{transform:translateY(-4px);border-color:rgba(126,234,255,.65)}
+@media(max-width:650px){.trophy-featured{grid-template-columns:1fr;gap:4px;text-align:center;padding:18px}.trophy-featured-art{min-height:110px}.trophy-featured-art img{height:110px}.trophy-featured-art .trophy-art-default{font-size:78px}.trophy-featured-copy h3{font-size:32px}.trophy-filters{width:100%}.trophy-filters select{flex:1;max-width:none}.trophy-season-group .trophy-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .player-profile-idline{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 13px}
 .player-profile-idline span{padding:6px 9px;border:1px solid rgba(19,200,244,.2);border-radius:7px;background:rgba(19,200,244,.06);color:#a8eaff;font-size:9px;font-weight:800;letter-spacing:.05em}
 .player-profile-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}
@@ -696,7 +718,10 @@ button{cursor:pointer}
     <section class="section" id="trofeus">
       <div class="section-head"><div><div class="kicker">MYX / HONORS & LEGACY</div><h2>Sala de troféus.</h2></div><p>Cada conquista oficial do Mystrix FC, preservada com a competição, temporada e colocação.</p></div>
       <div class="trophy-summary" id="trophy-summary"><div><b>00</b><span>CONQUISTAS REGISTRADAS</span></div><div><b>00</b><span>TÍTULOS DE CAMPEÃO</span></div></div>
-      <div class="trophy-gallery" id="public-trophy-gallery"><div class="match-empty">A história ainda está sendo escrita. As conquistas oficiais aparecerão aqui.</div></div>
+      <div id="public-trophy-featured" class="trophy-featured"><div class="match-empty">A primeira grande conquista será destacada aqui.</div></div>
+      <div class="trophy-archive-head"><div><div class="kicker">MYX / HISTÓRICO OFICIAL</div><h3>Legado por temporada</h3></div><div class="trophy-filters"><label for="trophy-season-filter">Temporada</label><select id="trophy-season-filter"><option value="all">Todas</option></select><label for="trophy-placement-filter">Colocação</label><select id="trophy-placement-filter"><option value="all">Todas</option><option value="champion">Campeão</option><option value="runner_up">Vice-campeão</option><option value="third">3º lugar</option><option value="participation">Participação</option><option value="other">Prêmio especial</option></select></div></div>
+      <div id="public-trophy-timeline" class="trophy-timeline"><div class="match-empty">A história ainda está sendo escrita.</div></div>
+      <div class="trophy-gallery hidden" id="public-trophy-gallery" aria-hidden="true"></div>
     </section>
 
 
@@ -1176,11 +1201,35 @@ function trophyPlacementLabel(placement){
 function trophyArt(trophy){
  return trophy.image_url?'<img src="'+esc(trophy.image_url)+'" alt="Troféu '+esc(trophy.name)+'" loading="lazy">':'<span class="trophy-art-default" aria-hidden="true">🏆</span>';
 }
+function trophySeasonKey(trophy){
+ const season=String(trophy.season||"").trim();
+ const year=season.match(/(?:19|20)\\d{2}/);
+ return year?Number(year[0]):0;
+}
+function trophyCardMarkup(trophy){
+ return '<article class="trophy-card"><div class="trophy-art">'+trophyArt(trophy)+'</div><span class="trophy-type">'+trophyPlacementLabel(trophy.placement)+'</span><h3>'+esc(trophy.name)+'</h3><p>'+esc(trophy.competition||"Conquista Mystrix FC")+'</p><div class="trophy-season">'+esc(trophy.season||"Temporada não informada")+'</div>'+(trophy.description?'<p style="margin-top:7px">'+esc(trophy.description)+'</p>':"")+'</article>';
+}
 function renderTrophies(){
- const trophies=publicState?.trophies||[];
+ const trophies=(publicState?.trophies||[]).slice().sort((a,b)=>trophySeasonKey(b)-trophySeasonKey(a)||Number(b.id||0)-Number(a.id||0));
  const champions=trophies.filter(item=>item.placement==="champion").length;
  $("trophy-summary").innerHTML='<div><b>'+String(trophies.length).padStart(2,"0")+'</b><span>CONQUISTAS REGISTRADAS</span></div><div><b>'+String(champions).padStart(2,"0")+'</b><span>TÍTULOS DE CAMPEÃO</span></div>';
- $("public-trophy-gallery").innerHTML=trophies.length?trophies.map(trophy=>'<article class="trophy-card"><div class="trophy-art">'+trophyArt(trophy)+'</div><span class="trophy-type">'+trophyPlacementLabel(trophy.placement)+'</span><h3>'+esc(trophy.name)+'</h3><p>'+esc(trophy.competition||"Conquista Mystrix FC")+'</p><div class="trophy-season">'+esc(trophy.season||"Temporada não informada")+'</div>'+(trophy.description?'<p style="margin-top:7px">'+esc(trophy.description)+'</p>':"")+'</article>').join(""):'<div class="match-empty">A história ainda está sendo escrita.<br>Os troféus oficiais do Mystrix FC aparecerão aqui.</div>';
+ const featured=trophies.find(item=>item.placement==="champion")||trophies[0];
+ $("public-trophy-featured").innerHTML=featured?'<div class="trophy-featured-art">'+trophyArt(featured)+'</div><div class="trophy-featured-copy"><small>✦ CONQUISTA EM DESTAQUE · MYSTRIX FC</small><h3>'+esc(featured.name)+'</h3><p>'+esc(featured.competition||"Conquista oficial do clube")+'</p><p class="trophy-featured-season">'+esc(featured.season||"Temporada não informada")+' · '+trophyPlacementLabel(featured.placement)+'</p>'+(featured.description?'<p>'+esc(featured.description)+'</p>':"")+'</div>':'<div class="match-empty">A primeira grande conquista será destacada aqui.</div>';
+ const seasonSelect=$("trophy-season-filter");
+ const selectedSeason=seasonSelect.value||"all";
+ const seasons=[...new Set(trophies.map(item=>String(item.season||"").trim()||"Temporada não informada"))];
+ seasonSelect.innerHTML='<option value="all">Todas</option>'+seasons.map(season=>'<option value="'+esc(season)+'">'+esc(season)+'</option>').join("");
+ seasonSelect.value=seasons.includes(selectedSeason)?selectedSeason:"all";
+ const placement=$("trophy-placement-filter").value||"all";
+ const filtered=trophies.filter(item=>(seasonSelect.value==="all"||(String(item.season||"").trim()||"Temporada não informada")===seasonSelect.value)&&(placement==="all"||item.placement===placement));
+ const grouped=new Map();
+ filtered.forEach(item=>{
+  const season=String(item.season||"").trim()||"Temporada não informada";
+  if(!grouped.has(season))grouped.set(season,[]);
+  grouped.get(season).push(item);
+ });
+ $("public-trophy-timeline").innerHTML=grouped.size?[...grouped.entries()].map(([season,items])=>'<section class="trophy-season-group"><h4 class="trophy-season-heading">'+esc(season)+' <span>'+String(items.length).padStart(2,"0")+' REGISTRO(S)</span></h4><div class="trophy-gallery">'+items.map(trophyCardMarkup).join("")+'</div></section>').join(""):'<div class="match-empty">Nenhuma conquista encontrada com esses filtros.</div>';
+ $("public-trophy-gallery").innerHTML="";
 }
 function renderMatchBoard(){
  const matches=publicState?.matches||{};
@@ -1268,6 +1317,8 @@ if(!isCoach){
  $("refresh-matches").addEventListener("click",loadMatches);
  $("trophy-form").addEventListener("submit",createTrophy);
  $("refresh-trophies").addEventListener("click",loadTrophies);
+ $("trophy-season-filter").addEventListener("change",renderTrophies);
+ $("trophy-placement-filter").addEventListener("change",renderTrophies);
  bindTacticsStudio();
  bindCompetitionWorkspace();
  toggleCreateMatchScores();
