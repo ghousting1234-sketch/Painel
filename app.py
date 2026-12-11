@@ -26,6 +26,7 @@ POSITIONS = {"Goleiro", "Defensor", "Meio-campo", "Atacante"}
 FORMATIONS = {"4-3-3", "4-4-2", "3-5-2", "4-2-3-1"}
 MATCH_STATUSES = {"scheduled", "completed", "cancelled"}
 CARD_TYPES = {"Classic", "Rare", "Elite", "Legend"}
+PLAYER_STATUSES = {"active", "reserve", "inactive"}
 TROPHY_PLACEMENTS = {"champion", "runner_up", "third", "participation", "other"}
 
 
@@ -826,7 +827,7 @@ async def submit_application(request: web.Request) -> web.Response:
             """SELECT 1 FROM applications
                WHERE lower(roblox_username)=lower(?) AND status IN ('pending','approved')
                UNION SELECT 1 FROM players
-               WHERE lower(roblox_username)=lower(?) AND status='active'
+               WHERE lower(roblox_username)=lower(?) AND status IN ('active','reserve')
                LIMIT 1""",
             (roblox_username, roblox_username),
         ).fetchone()
@@ -1022,7 +1023,9 @@ async def coach_squad(request: web.Request) -> web.Response:
         rows = conn.execute(
             """SELECT id,display_name,roblox_username,primary_position,secondary_position,
                       preferred_foot,shirt_number,ovr,goals,assists,matches_played,card_type,status,x,y
-               FROM players ORDER BY status DESC,COALESCE(shirt_number,999),display_name COLLATE NOCASE"""
+               FROM players
+               ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'reserve' THEN 1 ELSE 2 END,
+                        COALESCE(shirt_number,999),display_name COLLATE NOCASE"""
         ).fetchall()
     return json_response([
         {**dict(row), "id": int(row["id"]), "skin_url": f"/media/player/{int(row['id'])}"}
@@ -1083,8 +1086,8 @@ async def update_player(request: web.Request) -> web.Response:
         updates["card_type"] = card_type
     if "status" in data:
         status = str(data["status"])
-        if status not in {"active", "inactive"}:
-            raise web.HTTPBadRequest(text="Situação inválida.")
+        if status not in PLAYER_STATUSES:
+            raise web.HTTPBadRequest(text="Escolha Ativo, Reserva ou Inativo.")
         updates["status"] = status
     if not updates:
         raise web.HTTPBadRequest(text="Nenhuma alteração informada.")
