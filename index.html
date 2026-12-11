@@ -681,18 +681,18 @@ button{cursor:pointer}
         <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / CREATOR BOARD WORKSPACE</div><h1>Tactics Studio.</h1><p>Monte a formação, desenhe movimentos e organize o plano de jogo do Mystrix.</p></div><span class="live-tag" id="tactics-save-status"><i></i> BOARD EDITOR</span></div>
         <div class="tactics-topbar">
           <div class="tactics-mode-group"><button class="tactics-mode active" data-pitch-mode="2d">2D</button><button class="tactics-mode" data-pitch-mode="3d">3D</button></div>
-          <button type="button" class="tactics-toolbar-action" id="toggle-ball">◉ Hide Ball</button>
-          <button type="button" class="tactics-toolbar-action" id="toggle-timeline">▤ Timeline</button>
+          <button type="button" class="tactics-toolbar-action" id="toggle-ball">◉ Ocultar bola</button>
+          <button type="button" class="tactics-toolbar-action" id="toggle-timeline">▤ Linha do tempo</button>
           <span class="tactics-topbar-spacer"></span>
-          <span class="tactics-tool-hint" id="active-tool-label">TOOL · SELECT</span>
-          <button type="button" class="btn small" id="save-tactics">Save Board ↗</button>
+          <span class="tactics-tool-hint" id="active-tool-label">FERRAMENTA · SELECIONAR</span>
+          <button type="button" class="btn small" id="save-tactics">Salvar quadro ↗</button>
         </div>
         <div class="tactics-studio-grid">
           <aside class="tactic-left-panel">
-            <div class="tactic-team-switch"><button class="active" type="button" data-tactic-team="home">Home Team</button><button type="button" data-tactic-team="away">Away Team</button></div>
+            <div class="tactic-team-switch"><button class="active" type="button" data-tactic-team="home">Mystrix</button><button type="button" data-tactic-team="away">Adversário</button></div>
             <label class="tactic-field-label" for="team-color">Team color</label>
-            <div class="tactic-color-row"><input type="color" id="team-color" value="#12c8f2"><span id="team-color-label">MYX CYAN</span></div>
-            <div class="tactic-control-heading"><span>FORMATION</span><span>⌘</span></div>
+            <div class="tactic-color-row"><input type="color" id="team-color" value="#12c8f2"><span id="team-color-label">COR MYX</span></div>
+            <div class="tactic-control-heading"><span>FORMAÇÃO</span><span>⌘</span></div>
             <select id="formation-select"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select>
             <div class="formation-shortcuts" aria-label="Atalhos de formação">
               <button type="button" data-formation-preset="4-3-3" class="active">4-3-3</button>
@@ -701,7 +701,7 @@ button{cursor:pointer}
               <button type="button" data-formation-preset="4-2-3-1">4-2-3-1</button>
             </div>
             <label class="tactic-live-check"><input type="checkbox" id="tactics-live"> Publicar tática ao vivo</label>
-            <div class="tactic-control-heading"><span>MYX SQUAD</span><span id="tactic-roster-count">00</span></div>
+            <div class="tactic-control-heading"><span>ELENCO MYX</span><span id="tactic-roster-count">00</span></div>
             <div class="tactic-roster-list" id="tactics-roster-list"><div class="match-empty">Aprove atletas para montar o campo.</div></div>
             <button class="btn ghost small tactic-reset" id="reset-tactics">✦ Auto posicionar atletas</button>
             <p class="tactic-panel-hint">O reposicionamento usa a formação selecionada. Suas alterações só vão ao público depois de salvar o quadro.</p>
@@ -715,23 +715,23 @@ button{cursor:pointer}
             </div>
             <div class="field-wrap tactic-field-wrap" id="tactic-field-wrap"><div class="field" id="coach-field"><div class="field-line field-center"></div><div class="field-line field-box-top"></div><div class="field-line field-box-bottom"></div><div class="field-line field-small-top"></div><div class="field-line field-small-bottom"></div><div class="field-spot"></div><div class="field-empty" id="coach-field-empty">Aprove atletas para montar o time.</div><div class="tactic-ball-marker" id="tactic-ball-marker"></div><svg id="tactics-drawing-layer" class="tactics-drawing-layer" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-label="Camada de desenhos táticos"></svg></div></div>
             <div class="tactic-timeline-panel hidden" id="tactic-timeline-panel"><div><strong>TACTICAL TIMELINE</strong><span id="timeline-status">Board atual · 00:00</span></div><input id="timeline-slider" type="range" min="0" max="0" value="0"><button class="btn ghost small" type="button" id="add-timeline-frame">＋ Add keyframe</button></div>
-            <div class="tactic-canvas-footer"><span>DRAG PLAYERS · SELECT A TOOL TO DRAW</span><span id="tactic-drawing-count">0 MARKINGS</span></div>
+            <div class="tactic-canvas-footer"><span>ARRASTE OS ATLETAS · ESCOLHA UMA FERRAMENTA</span><span id="tactic-drawing-count">0 MARKINGS</span></div>
           </div>
           <aside class="tactic-tools-panel">
             <div class="tactic-tools-title"><strong>Ferramentas táticas</strong><small>Desenhe movimentos, marque zonas e organize as jogadas do Mystrix.</small></div>
             <div class="tactic-tool-grid">
-              <button class="tactic-tool active" type="button" data-drawing-tool="select"><b>↖</b><span>Select</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="arrow"><b>➜</b><span>Arrow</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="line"><b>／</b><span>Line</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="circle"><b>◯</b><span>Circle</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="box"><b>▢</b><span>Box</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="zone"><b>▧</b><span>Zone</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="draw"><b>〰</b><span>Draw</span></button>
-              <button class="tactic-tool" type="button" data-drawing-tool="text"><b>T</b><span>Text</span></button>
+              <button class="tactic-tool active" type="button" data-drawing-tool="select"><b>↖</b><span>Selecionar</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="arrow"><b>➜</b><span>Seta</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="line"><b>／</b><span>Linha</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="circle"><b>◯</b><span>Círculo</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="box"><b>▢</b><span>Marcação</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="zone"><b>▧</b><span>Zona</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="draw"><b>〰</b><span>Traço</span></button>
+              <button class="tactic-tool" type="button" data-drawing-tool="text"><b>T</b><span>Texto</span></button>
             </div>
-            <div class="tactic-tools-title tactic-color-title"><strong>Marking color</strong></div>
+            <div class="tactic-tools-title tactic-color-title"><strong>Cor das marcações</strong></div>
             <div class="tactic-palette"><button class="active" type="button" data-mark-color="#13c8f4" style="--swatch:#13c8f4"></button><button type="button" data-mark-color="#ff5364" style="--swatch:#ff5364"></button><button type="button" data-mark-color="#38d79b" style="--swatch:#38d79b"></button><button type="button" data-mark-color="#f4c84b" style="--swatch:#f4c84b"></button><button type="button" data-mark-color="#ffffff" style="--swatch:#ffffff"></button></div>
-            <div class="tactic-line-width"><label for="tactic-line-width">Line width</label><select id="tactic-line-width"><option value="2">Thin</option><option value="3" selected>Medium</option><option value="5">Thick</option><option value="7">XL</option></select></div>
+            <div class="tactic-line-width"><label for="tactic-line-width">Espessura da linha</label><select id="tactic-line-width"><option value="2">Fina</option><option value="3" selected>Média</option><option value="5">Grossa</option><option value="7">Extra grossa</option></select></div>
             <button type="button" class="btn ghost small clear-drawings" id="clear-tactic-drawings">Clear drawings</button>
             <p class="tactic-tools-note">As marcações são salvas junto com a formação no quadro do Mystrix.</p>
           </aside>
@@ -1365,6 +1365,7 @@ function renderTacticsRoster(){
  $("tactic-roster-count").textContent=String(tacticalPlayers.length).padStart(2,"0");
  if($("tactic-pitch-count"))$("tactic-pitch-count").textContent=String(tacticalPlayers.length).padStart(2,"0");
  if($("tactic-pitch-formation"))$("tactic-pitch-formation").textContent=$("formation-select").value;
+ document.querySelectorAll("[data-formation-preset]").forEach(button=>button.classList.toggle("active",button.dataset.formationPreset===$("formation-select").value));
  const roleLabels={"Goleiro":"GK","Defensor":"DEF","Meio-campo":"MID","Atacante":"ATT"};
  list.innerHTML=tacticalPlayers.length?tacticalPlayers.map(player=>'<div class="tactic-roster-chip" data-tactic-player="'+Number(player.id)+'"><img src="'+esc(player.skin_url)+'" alt=""><span class="tactic-roster-name">'+esc(player.display_name)+'<small>'+esc(roleLabels[player.primary_position]||"PLAYER")+' · OVR '+(player.ovr||"—")+'</small></span><b>#'+(player.shirt_number||"—")+'</b></div>').join(""):'<div class="match-empty">Aprove atletas para montar o campo.</div>';
  list.querySelectorAll("[data-tactic-player]").forEach(chip=>chip.addEventListener("click",()=>{
@@ -1410,7 +1411,8 @@ function selectDrawingTool(tool){
  activeDrawingTool=tool;
  document.querySelectorAll("[data-drawing-tool]").forEach(button=>button.classList.toggle("active",button.dataset.drawingTool===tool));
  const hint=$("active-tool-label");
- if(hint)hint.textContent="TOOL · "+tool.toUpperCase();
+ const toolNames={select:"SELECIONAR",arrow:"SETA",line:"LINHA",circle:"CÍRCULO",box:"MARCAÇÃO",zone:"ZONA",draw:"TRAÇO",text:"TEXTO"};
+ if(hint)hint.textContent="FERRAMENTA · "+(toolNames[tool]||tool.toUpperCase());
  const layer=$("tactics-drawing-layer");
  if(layer)layer.classList.toggle("drawing-enabled",tool!=="select");
 }
@@ -1434,11 +1436,11 @@ function bindTacticsStudio(){
  $("toggle-ball").addEventListener("click",()=>{
   $("tactic-ball-marker").classList.toggle("hidden-ball");
   const hidden=$("tactic-ball-marker").classList.contains("hidden-ball");
-  $("toggle-ball").textContent=hidden?"◉ Show Ball":"◉ Hide Ball";
+  $("toggle-ball").textContent=hidden?"◉ Mostrar bola":"◉ Ocultar bola";
  });
  $("toggle-timeline").addEventListener("click",()=>$("tactic-timeline-panel").classList.toggle("hidden"));
  $("team-color").addEventListener("input",event=>{
-  $("team-color-label").textContent=activeTacticTeam==="home"?"MYX COLOR":"RIVAL COLOR";
+  $("team-color-label").textContent=activeTacticTeam==="home"?"COR MYX":"COR ADVERSÁRIA";
   $("coach-field").style.setProperty("--team-accent",event.target.value);
  });
  document.querySelectorAll("[data-tactic-team]").forEach(button=>button.addEventListener("click",()=>{
@@ -1531,7 +1533,7 @@ function bindDragging(field){
 }
 async function saveTactics(){
  const button=$("save-tactics");
- button.disabled=true;button.textContent="SAVING...";
+ button.disabled=true;button.textContent="SALVANDO...";
  try{
   const result=await api("/api/coach/tactics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({formation:$("formation-select").value,is_live:$("tactics-live").checked,positions:tacticalPlayers.map(p=>({id:Number(p.id),x:Number(p.x),y:Number(p.y)})),annotations:tacticAnnotations})});
   toast(result.is_live?"Tática ao vivo publicada.":"Posicionamento salvo.");
@@ -1540,7 +1542,7 @@ async function saveTactics(){
   $("tactics-last-update").textContent="Publicado agora · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   await refreshCoachLight();await refreshPublic();
  }catch(error){toast(error.message);}
- finally{button.disabled=false;button.textContent="Save Board ↗";}
+ finally{button.disabled=false;button.textContent="Salvar quadro ↗";}
 }
 function resetTactics(){
  const plans={
