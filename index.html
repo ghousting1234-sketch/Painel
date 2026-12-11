@@ -561,6 +561,54 @@ button{cursor:pointer}
 @media(max-width:1120px){.squad-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.squad-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.squad-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.squad-kpi{padding:13px}.squad-kpi strong{font-size:32px}.squad-toolbar{padding:13px}.squad-filter-grid{grid-template-columns:1fr 1fr}.squad-filter-grid .squad-search-field{grid-column:1/-1}.squad-card-grid{gap:9px}.squad-admin-art{height:145px}.squad-admin-info{padding:10px}.squad-admin-name{font-size:21px}.squad-admin-stats b{font-size:18px}.squad-admin-rating{width:47px;height:51px;font-size:24px}.squad-editor-panel{padding:12px}}
 @media(max-width:420px){.squad-card-grid{grid-template-columns:1fr}.squad-admin-art{height:190px}.squad-kpi span{font-size:8px}.squad-toolbar-head,.squad-editor-head{align-items:flex-start}}
+
+/* PLAYER HUB · carreira individual */
+.player-hub{display:grid;gap:16px}
+.player-hub-cover{display:grid;grid-template-columns:minmax(190px,.74fr) minmax(0,1fr);gap:20px;align-items:center;padding:18px;border:1px solid rgba(19,200,244,.2);border-radius:17px;background:radial-gradient(ellipse at 8% 0%,rgba(19,200,244,.12),transparent 48%),linear-gradient(145deg,#10263d,#071321)}
+.player-hub-card{position:relative;isolation:isolate;overflow:hidden;min-height:300px;border:1px solid rgba(111,225,255,.5);border-radius:15px;background:linear-gradient(155deg,#174365,#071321 76%);box-shadow:0 18px 35px rgba(0,0,0,.34),0 0 26px rgba(19,200,244,.1)}
+.player-hub-card:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(2,10,18,.22),transparent 45%,rgba(2,10,18,.95)),linear-gradient(115deg,rgba(19,200,244,.17),transparent 58%)}
+.player-hub-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.player-hub-card-top,.player-hub-card-bottom{position:absolute;z-index:2;left:13px;right:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.player-hub-card-top{top:12px;color:#d8f5ff;font-size:8px;font-weight:900;letter-spacing:.14em}
+.player-hub-card-top b{padding:5px 7px;border:1px solid rgba(205,235,250,.3);border-radius:5px;background:rgba(3,12,22,.66)}
+.player-hub-card-number{position:absolute;z-index:2;left:14px;bottom:38px;color:#fff;font:900 54px/.9 "Barlow Condensed";text-shadow:0 4px 16px rgba(0,0,0,.6)}
+.player-hub-card-rating{position:absolute;z-index:2;right:13px;bottom:41px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:58px;height:62px;border:1px solid rgba(105,235,255,.8);border-radius:10px;background:rgba(3,15,28,.9);color:#86edff;font:900 30px/.9 "Barlow Condensed"}
+.player-hub-card-rating small{margin-top:4px;color:#d0f7ff;font:900 8px/1 "DM Sans";letter-spacing:.14em}
+.player-hub-card-bottom{bottom:13px;color:#e9f7ff;font-size:8px;font-weight:900;letter-spacing:.14em}
+.player-hub-card-bottom b{color:#8cecff}
+.player-hub-card.tier-legend{border-color:rgba(246,200,106,.8);box-shadow:0 18px 35px rgba(0,0,0,.34),0 0 25px rgba(246,200,106,.13)}
+.player-hub-card.tier-legend .player-hub-card-rating{border-color:#f6c86a;color:#f6d990}
+.player-hub-identity{min-width:0}
+.player-hub-identity h2{margin:10px 0 7px;color:#f3f9ff;font:900 clamp(34px,5vw,54px)/.9 "Barlow Condensed";text-transform:uppercase;overflow-wrap:anywhere}
+.player-hub-position{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.player-hub-position span{padding:6px 9px;border:1px solid rgba(19,200,244,.24);border-radius:6px;background:rgba(19,200,244,.07);color:#9cecff;font-size:9px;font-weight:800}
+.player-hub-identity p{max-width:360px;margin-top:16px;color:#91a8bc;font-size:11px;line-height:1.7}
+.player-hub-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.player-hub-section-head small{display:block;color:#70d8f3;font-size:8px;font-weight:900;letter-spacing:.16em}
+.player-hub-section-head strong{display:block;margin-top:4px;color:#eaf6ff;font:800 23px/1 "Barlow Condensed"}
+.player-hub-stat-section,.player-hub-panel{padding:16px;border:1px solid rgba(139,190,220,.15);border-radius:14px;background:linear-gradient(150deg,rgba(13,32,51,.96),rgba(6,17,30,.98))}
+.player-hub-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.player-hub-stat-grid article,.player-hub-activity-kpis article{min-width:0;padding:12px;border:1px solid rgba(139,190,220,.13);border-radius:9px;background:rgba(255,255,255,.025)}
+.player-hub-stat-grid small,.player-hub-activity-kpis small{display:block;color:#7e9bb1;font-size:8px;font-weight:900;letter-spacing:.12em}
+.player-hub-stat-grid b,.player-hub-activity-kpis b{display:block;margin-top:6px;color:#f3f9ff;font:900 28px/1 "Barlow Condensed"}
+.player-hub-activity-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.player-hub-activity-kpis b{font-size:21px}
+.player-hub-history-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.player-hub-list{display:grid;gap:8px}
+.player-hub-match-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px;border:1px solid rgba(139,190,220,.12);border-radius:9px;background:rgba(255,255,255,.025)}
+.player-hub-match-mark{min-width:46px;padding:7px 6px;border:1px solid rgba(19,200,244,.2);border-radius:7px;background:rgba(19,200,244,.07);color:#9cecff;text-align:center;font:900 13px "Barlow Condensed"}
+.player-hub-match-mark.win{color:#7ce6bc;border-color:rgba(56,215,155,.3);background:rgba(56,215,155,.07)}
+.player-hub-match-mark.loss{color:#ff9ba8;border-color:rgba(255,101,122,.25);background:rgba(255,101,122,.06)}
+.player-hub-match-mark.draw{color:#f4d48c;border-color:rgba(246,200,106,.24);background:rgba(246,200,106,.06)}
+.player-hub-match-row>div,.player-hub-event-row>div{min-width:0}
+.player-hub-match-row strong,.player-hub-event-row strong{display:block;overflow-wrap:anywhere;color:#eef7ff;font-size:10px}
+.player-hub-match-row small,.player-hub-event-row small{display:block;margin-top:4px;color:#7894aa;font-size:8px;line-height:1.5}
+.player-hub-appearance-tag{max-width:80px;color:#8ba7ba;font-size:7px;font-weight:900;text-align:right;letter-spacing:.06em}
+.player-hub-event-row{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid rgba(139,190,220,.12);border-radius:9px;background:rgba(255,255,255,.025)}
+.player-hub-event-icon{display:flex;flex:none;width:28px;height:28px;align-items:center;justify-content:center;border-radius:7px;background:rgba(19,200,244,.08);color:#a5edff;font-size:12px;font-weight:900}
+.player-hub-event-row p{margin:5px 0 0;color:#a8bdce;font-size:9px;line-height:1.5;overflow-wrap:anywhere}
+.player-hub-disclaimer{padding:10px 12px;border-left:2px solid rgba(19,200,244,.55);background:rgba(19,200,244,.045);color:#809bb0;font-size:9px;line-height:1.65}
+@media(max-width:680px){.player-hub-cover{grid-template-columns:1fr;gap:14px;padding:12px}.player-hub-card{width:min(290px,100%);min-height:330px;margin:auto}.player-hub-identity{text-align:center}.player-hub-identity .player-profile-idline,.player-hub-position{justify-content:center}.player-hub-identity p{margin:13px auto 0}.player-hub-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hub-history-grid{grid-template-columns:1fr}.player-hub-match-row{grid-template-columns:auto minmax(0,1fr)}.player-hub-appearance-tag{grid-column:2;text-align:left;max-width:none}.player-hub-section-head strong{font-size:21px}}
 </style>
 </head>
 <body>
@@ -943,6 +991,7 @@ button{cursor:pointer}
 const $=id=>document.getElementById(id);
 const isCoach=location.pathname.replace(/\/+$/,"")==="/coach";
 let publicState=null;
+let playerProfileRequest=0;
 let coachApplications=[];
 let coachSquad=[];
 let tacticalPlayers=[];
@@ -999,9 +1048,11 @@ function renderPublic(){
  $("public-competition-tables").innerHTML=competitions.length?competitions.map(c=>'<article class="performance-panel"><div class="match-panel-title"><strong>'+esc(c.name)+'</strong><span class="match-state">'+esc(c.season||"TEMPORADA")+'</span></div><table class="competition-table"><thead><tr><th>#</th><th>CLUBE</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>PTS</th></tr></thead><tbody>'+c.standings.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.club)+'</td><td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.draws+'</td><td>'+x.losses+'</td><td>'+(x.gf-x.ga)+'</td><td><b>'+x.points+'</b></td></tr>').join("")+'</tbody></table></article>').join(""):'<div class="match-empty">Nenhuma competição publicada ainda.</div>';
  $("roster-grid").innerHTML=players.length?players.map(p=>'<button type="button" class="player-card" data-player-id="'+Number(p.id)+'" aria-label="Ver perfil de '+esc(p.display_name)+'"><div class="player-card-art"><img class="player-card-skin" src="'+esc(p.skin_url)+'" alt="Skin de '+esc(p.display_name)+'" loading="lazy"><span class="player-card-brand">MYX / PLAYER</span><span class="player-card-number">#'+(p.shirt_number?Number(p.shirt_number):"—")+'</span><span class="player-card-rating">'+(p.ovr?Number(p.ovr):"—")+'<small>OVR</small></span></div><div class="player-card-info"><small class="player-card-kicker">MYSTRIX FC · ATLETA OFICIAL</small><strong class="player-card-name">'+esc(p.display_name)+'</strong><span class="player-card-handle">@'+esc(p.roblox_username)+'</span><div class="player-card-tags"><span>'+esc(p.primary_position)+'</span>'+(p.secondary_position?'<span>'+esc(p.secondary_position)+'</span>':"")+'</div><span class="player-card-open">VER PERFIL DO ATLETA <b>↗</b></span></div></button>').join(""):'<div class="empty-roster">O primeiro capítulo do elenco ainda será escrito.<br>As fichas aprovadas aparecem aqui.</div>';
 }
-function openPlayerProfile(playerId){
+let playerProfileRequest=0;
+async function openPlayerProfile(playerId){
  const player=(publicState?.players||[]).find(item=>Number(item.id)===Number(playerId));
  if(!player)return;
+ const requestId=++playerProfileRequest;
  const joined=player.joined_at?new Date(player.joined_at):null;
  const joinedLabel=joined&&!Number.isNaN(joined.getTime())?joined.toLocaleDateString("pt-BR"):"Integrante do elenco";
  const ovr=player.ovr==null?"—":Number(player.ovr);
@@ -1009,16 +1060,54 @@ function openPlayerProfile(playerId){
  const cardType=player.card_type||"Classic";
  const clubId=player.club_id||("MYX-"+String(player.id).padStart(6,"0"));
  $("player-profile-title").textContent=player.display_name;
- $("player-profile-content").innerHTML='<div class="player-profile-grid"><div class="player-profile-portrait"><img src="'+esc(player.skin_url)+'" alt="Skin de '+esc(player.display_name)+'"><strong>#'+shirt+'</strong></div><div class="player-profile-info"><div class="player-profile-cardhead"><small class="player-card-kicker">MYSTRIX FC · PERFIL OFICIAL</small><span class="card-class">CARTA '+esc(cardType.toUpperCase())+'</span></div><h2 class="player-profile-title">'+esc(player.display_name)+'</h2><span class="player-profile-subtitle">@'+esc(player.roblox_username)+'</span><div class="player-profile-idline"><span>CLUBE: MYSTRIX FC</span><span>ID '+esc(clubId)+'</span></div><div class="player-profile-stats"><div class="player-profile-stat"><small>OVR</small><b>'+ovr+'</b></div><div class="player-profile-stat"><small>Camisa</small><b>#'+shirt+'</b></div><div class="player-profile-stat"><small>Posição principal</small><b>'+esc(player.primary_position)+'</b></div><div class="player-profile-stat"><small>Posição secundária</small><b>'+esc(player.secondary_position||"—")+'</b></div></div><div class="player-profile-stat-grid"><div class="player-profile-stat"><small>GOLS</small><b>'+Number(player.goals||0)+'</b></div><div class="player-profile-stat"><small>ASSISTÊNCIAS</small><b>'+Number(player.assists||0)+'</b></div><div class="player-profile-stat"><small>PARTIDAS</small><b>'+Number(player.matches_played||0)+'</b></div><div class="player-profile-stat"><small>NÍVEL DA CARTA</small><b>'+ovr+'</b></div><div class="player-profile-stat"><small>TIPO DA CARTA</small><b style="font-size:17px">'+esc(cardType.toUpperCase())+'</b></div><div class="player-profile-stat"><small>CLUBE</small><b style="font-size:17px">MYX</b></div></div><div class="player-profile-note">Atleta aprovado pela comissão técnica do Mystrix FC.<br>Integrante do elenco desde '+esc(joinedLabel)+'. Estatísticas registradas pela comissão.</div></div></div>';
+ $("player-profile-content").innerHTML=
+  '<div class="player-hub">'
+  +'<section class="player-hub-cover">'
+  +'<div class="player-hub-card tier-'+esc(String(cardType).toLowerCase())+'"><div class="player-hub-card-top"><span>MYX / PLAYER</span><b>'+esc(cardType.toUpperCase())+'</b></div><img src="'+esc(player.skin_url)+'" alt="Skin de '+esc(player.display_name)+'"><strong class="player-hub-card-number">#'+shirt+'</strong><div class="player-hub-card-rating">'+ovr+'<small>OVR</small></div><div class="player-hub-card-bottom"><span>MYSTRIX FC</span><b>'+esc(player.primary_position.toUpperCase())+'</b></div></div>'
+  +'<div class="player-hub-identity"><small class="player-card-kicker">MYSTRIX FC · PLAYER HUB</small><h2>'+esc(player.display_name)+'</h2><span class="player-profile-subtitle">@'+esc(player.roblox_username)+'</span><div class="player-profile-idline"><span>'+esc(clubId)+'</span><span>DESDE '+esc(joinedLabel)+'</span></div><div class="player-hub-position"><span>'+esc(player.primary_position)+'</span>'+(player.secondary_position?'<span>'+esc(player.secondary_position)+'</span>':"")+'</div><p>Perfil oficial de carreira e desempenho no Mystrix FC.</p></div>'
+  +'</section>'
+  +'<section class="player-hub-stat-section"><div class="player-hub-section-head"><div><small>CAREER NUMBERS</small><strong>Números da carreira</strong></div><span class="match-state">REGISTRO DO CLUBE</span></div><div class="player-hub-stat-grid">'
+  +'<article><small>GOLS</small><b>'+Number(player.goals||0)+'</b></article><article><small>ASSISTÊNCIAS</small><b>'+Number(player.assists||0)+'</b></article><article><small>PARTIDAS</small><b>'+Number(player.matches_played||0)+'</b></article><article><small>OVR ATUAL</small><b>'+ovr+'</b></article>'
+  +'</div></section>'
+  +'<section class="player-hub-activity-kpis"><article><small>ESCALAÇÕES REGISTRADAS</small><b id="player-hub-appearance-count">—</b></article><article><small>EVENTOS REGISTRADOS</small><b id="player-hub-event-count">—</b></article><article><small>STATUS NO CLUBE</small><b>ATIVO</b></article></section>'
+  +'<section class="player-hub-history-grid"><article class="player-hub-panel"><div class="player-hub-section-head"><div><small>MATCH LOG</small><strong>Histórico de partidas</strong></div></div><div id="player-hub-matches" class="player-hub-list"><div class="match-empty">Carregando partidas registradas...</div></div></article>'
+  +'<article class="player-hub-panel"><div class="player-hub-section-head"><div><small>PLAYER TIMELINE</small><strong>Eventos da carreira</strong></div></div><div id="player-hub-events" class="player-hub-list"><div class="match-empty">Carregando eventos...</div></div></article></section>'
+  +'<div class="player-hub-disclaimer">As estatísticas são atualizadas pela comissão técnica. O histórico exibe somente partidas e eventos registrados no sistema do Mystrix FC.</div></div>';
  const modal=$("player-profile-modal");
  modal.classList.add("open");
  modal.setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";
  $("close-player-profile").focus();
+ try{
+  const career=await api("/api/players/"+Number(player.id)+"/career");
+  if(requestId!==playerProfileRequest||!modal.classList.contains("open"))return;
+  renderPlayerCareer(career);
+ }catch(error){
+  if(requestId!==playerProfileRequest||!modal.classList.contains("open"))return;
+  $("player-hub-matches").innerHTML='<div class="match-empty">Não foi possível carregar o histórico de partidas.</div>';
+  $("player-hub-events").innerHTML='<div class="match-empty">'+esc(error.message)+'</div>';
+ }
+}
+function renderPlayerCareer(career){
+ const appearances=career.appearances||[];
+ const events=career.events||[];
+ $("player-hub-appearance-count").textContent=String(career.recorded_appearances||0).padStart(2,"0");
+ $("player-hub-event-count").textContent=String(events.length).padStart(2,"0");
+ $("player-hub-matches").innerHTML=appearances.length?appearances.map(match=>{
+  const hasScore=match.score_for!==null&&match.score_for!==undefined&&match.score_against!==null&&match.score_against!==undefined;
+  const score=hasScore?Number(match.score_for)+" × "+Number(match.score_against):"FINALIZADA";
+  const result=hasScore?(Number(match.score_for)>Number(match.score_against)?"win":Number(match.score_for)<Number(match.score_against)?"loss":"draw"):"";
+  const date=matchDateLabel(match.match_date);
+  return '<div class="player-hub-match-row"><span class="player-hub-match-mark '+result+'">'+(hasScore?score:"✓")+'</span><div><strong>'+esc(match.opponent_name)+'</strong><small>'+esc(match.competition||"Partida")+' · '+esc(date)+'</small></div><span class="player-hub-appearance-tag">'+(match.starter?"TITULAR":"ENTROU NO JOGO")+'</span></div>';
+ }).join(""):'<div class="match-empty">Ainda não há escalações de partidas finalizadas registradas para este atleta.</div>';
+ const labels={goal:"Gol",assist:"Assistência",yellow_card:"Cartão amarelo",red_card:"Cartão vermelho",substitution:"Substituição"};
+ const marks={goal:"⚽",assist:"A",yellow_card:"🟨",red_card:"🟥",substitution:"↔"};
+ $("player-hub-events").innerHTML=events.length?events.map(item=>'<div class="player-hub-event-row"><span class="player-hub-event-icon">'+(marks[item.event_type]||"•")+'</span><div><strong>'+esc(labels[item.event_type]||"Evento")+(item.minute!==null&&item.minute!==undefined?" · "+Number(item.minute)+"′":"")+'</strong><small>'+esc(item.opponent_name)+' · '+esc(item.competition||"Partida")+' · '+esc(matchDateLabel(item.match_date))+'</small>'+(item.description?'<p>'+esc(item.description)+'</p>':"")+'</div></div>').join(""):'<div class="match-empty">A comissão ainda não registrou eventos individuais em partidas finalizadas.</div>';
 }
 function closePlayerProfile(){
  const modal=$("player-profile-modal");
  if(!modal)return;
+ playerProfileRequest++;
  modal.classList.remove("open");
  modal.setAttribute("aria-hidden","true");
  document.body.style.overflow="";
