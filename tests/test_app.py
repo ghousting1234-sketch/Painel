@@ -199,6 +199,82 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         hidden_profile = await self.client.get(f"/api/players/{player_id}/career")
         self.assertEqual(hidden_profile.status, 404)
 
+    async def test_myx_reserves_preserves_player_and_excludes_them_from_active_tools(self):
+        now = myx.utc_now()
+        with myx.database() as conn:
+            player_cursor = conn.execute(
+                """INSERT INTO players
+                   (display_name,roblox_username,primary_position,shirt_number,ovr,
+                    skin_data,skin_mime,joined_at,goals,assists,matches_played)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                ("Reserve Player", "reserve_player_ci", "Atacante", 10, 88,
+                 PNG, "image/png", now, 12, 4, 20),
+            )
+            player_id = int(player_cursor.lastrowid)
+            match_cursor = conn.execute(
+                """INSERT INTO matches
+                   (opponent_name,status,created_at,updated_at)
+                   VALUES(?,?,?,?)""",
+                ("Nexus United", "scheduled", now, now),
+            )
+            match_id = int(match_cursor.lastrowid)
+
+        await self.coach_login()
+        moved = await self.client.patch(
+            f"/api/coach/players/{player_id}", json={"status": "reserve"}
+        )
+        self.assertEqual(moved.status, 200, await moved.text())
+
+        coach_squad = await (await self.client.get("/api/coach/squad")).json()
+        reserved = next(player for player in coach_squad if player["id"] == player_id)
+        self.assertEqual(reserved["status"], "reserve")
+        self.assertEqual(reserved["ovr"], 88)
+        self.assertEqual(reserved["goals"], 12)
+        self.assertEqual(reserved["assists"], 4)
+        self.assertEqual(reserved["matches_played"], 20)
+
+        public_state = await (await self.client.get("/api/state")).json()
+        self.assertFalse(any(player["id"] == player_id for player in public_state["players"]))
+        public_skin = await self.client.get(f"/media/player/{player_id}")
+        self.assertEqual(public_skin.status, 200)  # coach preview remains available
+        self.assertEqual(public_skin.headers.get("Cache-Control"), "private, no-store")
+        public_career = await self.client.get(f"/api/players/{player_id}/career")
+        self.assertEqual(public_career.status, 404)
+
+        tactical_update = await self.client.post(
+            "/api/coach/tactics",
+            json={"formation":"4-3-3","positions":[{"id":player_id,"x":50,"y":50}],"annotations":[]},
+        )
+        self.assertEqual(tactical_update.status, 400)
+
+        event_update = await self.client.put(
+            f"/api/coach/matches/{match_id}/details",
+            json={"events":[{"player_id":player_id,"event_type":"goal","minute":20}],"lineups":[]},
+        )
+        self.assertEqual(event_update.status, 400)
+        lineup_update = await self.client.put(
+            f"/api/coach/matches/{match_id}/details",
+            json={"events":[],"lineups":[{"team":"mystrix","player_id":player_id,"position":"Atacante","starter":True}]},
+        )
+        self.assertEqual(lineup_update.status, 400)
+
+        promoted = await self.client.patch(
+            f"/api/coach/players/{player_id}", json={"status": "active"}
+        )
+        self.assertEqual(promoted.status, 200, await promoted.text())
+        public_state = await (await self.client.get("/api/state")).json()
+        restored = next(player for player in public_state["players"] if player["id"] == player_id)
+        self.assertEqual(restored["ovr"], 88)
+        self.assertEqual(restored["goals"], 12)
+        self.assertEqual(restored["assists"], 4)
+        self.assertEqual(restored["matches_played"], 20)
+        self.assertEqual((await self.client.get(f"/media/player/{player_id}")).status, 200)
+
+        invalid_status = await self.client.patch(
+            f"/api/coach/players/{player_id}", json={"status": "deleted"}
+        )
+        self.assertEqual(invalid_status.status, 400)
+
     async def test_tactical_board_is_coach_only_and_publicly_synced(self):
         denied = await self.client.post(
             "/api/coach/tactics",
