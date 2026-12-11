@@ -504,6 +504,63 @@ button{cursor:pointer}
 @media(max-width:950px){.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:grid;grid-template-columns:190px 1fr;gap:13px}.tactic-field-wrap .field{min-height:420px}.tactic-roster-list{max-height:260px}}
 @media(max-width:600px){.tactic-canvas-column{padding:10px}.tactic-pitch-meta>div{padding:8px}.tactic-pitch-meta span{font-size:7px}.tactic-pitch-meta strong{font-size:15px}.tactic-field-wrap{padding:6px}.tactic-field-wrap .field{min-height:360px}.tactic-field-wrap .field-player{width:62px}.tactic-field-wrap .field-player .avatar{width:39px;height:39px}.tactic-field-wrap .field-player .name{max-width:68px;font-size:8px;padding:2px 4px}.tactic-field-wrap .field-player .rating{font-size:8px}.tactic-tools-panel{grid-template-columns:1fr}.formation-shortcuts{gap:4px}.formation-shortcuts button{font-size:7px}}
 .competition-table{width:100%;border-collapse:collapse;font-size:12px}.competition-table th,.competition-table td{padding:9px 8px;border-bottom:1px solid rgba(150,180,205,.12);text-align:left}.competition-table th{color:#7f9bad;font-size:9px;letter-spacing:.1em}.competition-card{padding:18px}.competition-card h3{margin:0 0 4px}.competition-card small{color:#88a0b3}
+
+/* MYX ELENCO PRO · etapa 02 */
+.squad-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:0 0 16px}
+.squad-kpi{position:relative;overflow:hidden;padding:17px;border:1px solid rgba(112,190,226,.17);border-radius:14px;background:linear-gradient(145deg,rgba(18,43,66,.96),rgba(6,17,30,.98));box-shadow:0 14px 32px rgba(0,0,0,.18)}
+.squad-kpi:after{content:"";position:absolute;width:92px;height:92px;right:-32px;bottom:-44px;border:1px solid rgba(19,200,244,.16);border-radius:50%;box-shadow:0 0 0 13px rgba(19,200,244,.025),0 0 0 28px rgba(19,200,244,.02)}
+.squad-kpi small{display:block;color:#7e9bb2;font-size:8px;font-weight:900;letter-spacing:.15em}
+.squad-kpi strong{display:block;margin-top:7px;color:#f0f9ff;font:900 37px/.95 "Barlow Condensed"}
+.squad-kpi span{display:block;margin-top:7px;color:#8299ad;font-size:9px}
+.squad-toolbar{margin-bottom:16px;padding:18px}
+.squad-toolbar-head,.squad-editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.squad-toolbar-head strong,.squad-editor-head strong{display:block;color:#eaf6ff;font:800 23px/1 "Barlow Condensed"}
+.squad-toolbar-head small,.squad-editor-head small{display:block;margin-top:5px;color:#7992a8;font-size:9px}
+.squad-filter-grid{display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(3,minmax(135px,1fr));gap:9px}
+.squad-filter-grid label{display:block;min-width:0}
+.squad-filter-grid label>span{display:block;margin:0 0 6px 2px;color:#7795ab;font-size:8px;font-weight:900;letter-spacing:.13em}
+.squad-filter-grid input,.squad-filter-grid select{width:100%;min-width:0;height:41px;padding:0 11px;border:1px solid rgba(157,190,215,.17);border-radius:8px;background:#061321;color:#eaf5fc;font:600 10px "DM Sans";outline:none}
+.squad-filter-grid input:focus,.squad-filter-grid select:focus{border-color:rgba(19,200,244,.68);box-shadow:0 0 0 3px rgba(19,200,244,.08)}
+.squad-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 18px}
+.squad-admin-card{min-width:0;overflow:hidden;border:1px solid rgba(95,184,222,.22);border-radius:15px;background:linear-gradient(155deg,#102941,#071321 74%);box-shadow:0 14px 33px rgba(0,0,0,.2);transition:transform .2s,border-color .2s,box-shadow .2s}
+.squad-admin-card:hover{transform:translateY(-3px);border-color:rgba(19,200,244,.58);box-shadow:0 18px 38px rgba(0,0,0,.3),0 0 24px rgba(19,200,244,.08)}
+.squad-admin-card.is-inactive{opacity:.78}
+.squad-admin-art{position:relative;isolation:isolate;overflow:hidden;height:174px;background:radial-gradient(ellipse at 50% 18%,#226087,#081525 72%)}
+.squad-admin-art:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(3,10,19,.15) 0%,transparent 37%,rgba(3,11,20,.9) 100%),linear-gradient(110deg,rgba(19,200,244,.17),transparent 65%)}
+.squad-admin-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;filter:saturate(.92);transition:transform .3s}
+.squad-admin-card:hover .squad-admin-art>img{transform:scale(1.04)}
+.squad-admin-brand,.squad-admin-tier{position:absolute;z-index:2;top:10px;padding:5px 7px;border:1px solid rgba(190,231,250,.25);border-radius:5px;background:rgba(3,13,23,.72);color:#e0f6ff;font-size:7px;font-weight:900;letter-spacing:.13em}
+.squad-admin-brand{left:10px}
+.squad-admin-tier{right:10px}
+.squad-admin-rating{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;width:54px;height:58px;border:1px solid rgba(88,228,255,.75);border-radius:9px;background:rgba(3,17,29,.9);color:#8cecff;font:900 28px/.88 "Barlow Condensed";box-shadow:0 5px 18px rgba(0,0,0,.35)}
+.squad-admin-rating small{margin-top:4px;color:#c7efff;font:900 8px/1 "DM Sans";letter-spacing:.12em}
+.squad-admin-number{position:absolute;z-index:2;left:13px;bottom:10px;color:white;font:900 46px/.9 "Barlow Condensed";text-shadow:0 4px 14px rgba(0,0,0,.55)}
+.squad-admin-info{padding:13px}
+.squad-admin-meta{display:flex;align-items:center;justify-content:space-between;gap:7px;color:#75d9f2;font-size:8px;font-weight:900;letter-spacing:.08em}
+.squad-admin-meta>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.squad-admin-meta b{flex:none;padding:4px 6px;border:1px solid rgba(56,215,155,.2);border-radius:5px;background:rgba(56,215,155,.07);color:#8de8c1;font-size:7px}
+.squad-admin-meta b.inactive{border-color:rgba(174,205,235,.2);background:rgba(174,205,235,.06);color:#9aafc1}
+.squad-admin-name{display:block;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0f8ff;font:900 26px/.95 "Barlow Condensed";text-transform:uppercase}
+.squad-admin-handle{display:block;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8099ad;font-size:8px}
+.squad-admin-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding:9px 0;border-top:1px solid rgba(157,190,215,.12);border-bottom:1px solid rgba(157,190,215,.12)}
+.squad-admin-stats span{text-align:center}
+.squad-admin-stats b{display:block;color:#edf8ff;font:800 21px/1 "Barlow Condensed"}
+.squad-admin-stats small{display:block;margin-top:4px;color:#7892a7;font-size:7px;font-weight:900;letter-spacing:.1em}
+.squad-admin-edit{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:9px 11px;border:1px solid rgba(19,200,244,.24);border-radius:7px;background:rgba(19,200,244,.07);color:#8feaff;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.squad-admin-edit:hover{background:rgba(19,200,244,.16);border-color:rgba(19,200,244,.6)}
+.squad-editor-panel{padding:18px}
+.squad-editor-head{margin-bottom:12px}
+.squad-table{min-width:1050px}
+.squad-table tbody tr{transition:background .2s,box-shadow .2s}
+.squad-table tbody tr.squad-row-focus{background:rgba(19,200,244,.1);box-shadow:inset 3px 0 #13c8f4}
+.squad-no-results{grid-column:1/-1;padding:28px}
+.squad-admin-card.tier-rare{border-color:rgba(100,173,255,.38)}
+.squad-admin-card.tier-elite{border-color:rgba(19,200,244,.5)}
+.squad-admin-card.tier-legend{border-color:rgba(246,200,106,.52);box-shadow:0 12px 30px rgba(246,200,106,.05)}
+.squad-admin-card.tier-legend .squad-admin-rating{border-color:rgba(246,200,106,.75);color:#f6d68a}
+@media(max-width:1120px){.squad-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.squad-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.squad-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.squad-kpi{padding:13px}.squad-kpi strong{font-size:32px}.squad-toolbar{padding:13px}.squad-filter-grid{grid-template-columns:1fr 1fr}.squad-filter-grid .squad-search-field{grid-column:1/-1}.squad-card-grid{gap:9px}.squad-admin-art{height:145px}.squad-admin-info{padding:10px}.squad-admin-name{font-size:21px}.squad-admin-stats b{font-size:18px}.squad-admin-rating{width:47px;height:51px;font-size:24px}.squad-editor-panel{padding:12px}}
+@media(max-width:420px){.squad-card-grid{grid-template-columns:1fr}.squad-admin-art{height:190px}.squad-kpi span{font-size:8px}.squad-toolbar-head,.squad-editor-head{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -674,8 +731,27 @@ button{cursor:pointer}
         <div class="queue-list" id="application-queue"><div class="empty-roster">Carregando fichas...</div></div>
       </section>
       <section class="coach-view" id="coach-view-squad">
-        <div class="coach-header"><div><div class="kicker">SQUAD MANAGEMENT</div><h1>Gestão do elenco.</h1><p>Edite posições, números e OVR conferido manualmente na carta enviada.</p></div></div>
-        <div class="panel panel-pad squad-scroll"><table class="squad-table"><thead><tr><th>Atleta / ID</th><th>Posição</th><th>Camisa</th><th>OVR</th><th>Carta</th><th>Gols / Assists / Jogos</th><th>Status</th><th>Ação</th></tr></thead><tbody id="squad-rows"><tr><td colspan="8">Carregando elenco...</td></tr></tbody></table></div>
+        <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / SQUAD OPERATIONS</div><h1>Elenco Pro.</h1><p>Gerencie os atletas, refine as cartas e acompanhe os números oficiais do Mystrix FC.</p></div><span class="match-state">PLAYER DATABASE</span></div>
+        <div class="squad-kpi-grid">
+          <article class="squad-kpi"><small>ATLETAS CADASTRADOS</small><strong id="squad-kpi-total">00</strong><span>Perfis aprovados no clube</span></article>
+          <article class="squad-kpi"><small>ELENCO ATIVO</small><strong id="squad-kpi-active">00</strong><span>Disponíveis para escalação</span></article>
+          <article class="squad-kpi"><small>OVR MÉDIO</small><strong id="squad-kpi-average">—</strong><span>Somente cartas avaliadas</span></article>
+          <article class="squad-kpi"><small>GOLS REGISTRADOS</small><strong id="squad-kpi-goals">00</strong><span>Estatísticas cadastradas</span></article>
+        </div>
+        <div class="squad-toolbar panel panel-pad">
+          <div class="squad-toolbar-head"><div><strong>Central de atletas</strong><small>Busque, filtre e abra a edição de cada jogador.</small></div><span id="squad-results-count" class="match-state">0 ATLETAS</span></div>
+          <div class="squad-filter-grid">
+            <label class="squad-search-field"><span>BUSCAR JOGADOR</span><input id="squad-search" type="search" placeholder="Nome, Roblox ou ID do clube..."></label>
+            <label><span>POSIÇÃO</span><select id="squad-filter-position"><option value="all">Todas as posições</option><option>Goleiro</option><option>Defensor</option><option>Meio-campo</option><option>Atacante</option></select></label>
+            <label><span>SITUAÇÃO</span><select id="squad-filter-status"><option value="all">Todos os status</option><option value="active">Ativos</option><option value="inactive">Fora do elenco</option></select></label>
+            <label><span>ORDENAR POR</span><select id="squad-sort"><option value="shirt">Número da camisa</option><option value="ovr">Maior OVR</option><option value="goals">Mais gols</option><option value="matches">Mais partidas</option><option value="name">Nome A–Z</option></select></label>
+          </div>
+        </div>
+        <div class="squad-card-grid" id="squad-card-grid"><div class="match-empty">Carregando cartas dos atletas...</div></div>
+        <div class="panel panel-pad squad-scroll squad-editor-panel">
+          <div class="squad-editor-head"><div><strong>Editor de elenco</strong><small>As alterações são salvas individualmente por atleta.</small></div><span class="match-state">EDIÇÃO DO TÉCNICO</span></div>
+          <table class="squad-table"><thead><tr><th>Atleta / ID</th><th>Posição principal</th><th>Posição secundária</th><th>Camisa</th><th>OVR</th><th>Carta</th><th>Gols / Assist. / Jogos</th><th>Status</th><th>Ação</th></tr></thead><tbody id="squad-rows"><tr><td colspan="9">Carregando elenco...</td></tr></tbody></table>
+        </div>
       </section>
       <section class="coach-view" id="coach-view-tactics">
         <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / CREATOR BOARD WORKSPACE</div><h1>Tactics Studio.</h1><p>Monte a formação, desenhe movimentos e organize o plano de jogo do Mystrix.</p></div><span class="live-tag" id="tactics-save-status"><i></i> BOARD EDITOR</span></div>
@@ -1062,6 +1138,7 @@ if(!isCoach){
  document.querySelectorAll("[data-coach-tab]").forEach(button=>button.addEventListener("click",()=>showCoachTab(button.dataset.coachTab)));
  document.querySelectorAll("[data-go-tab]").forEach(button=>button.addEventListener("click",()=>showCoachTab(button.dataset.goTab)));
  $("refresh-applications").addEventListener("click",loadApplications);
+ bindSquadControls();
  $("save-tactics").addEventListener("click",saveTactics);
  $("formation-select").addEventListener("change",()=>{
   const formation=$("formation-select").value;
@@ -1331,19 +1408,97 @@ async function removeMatch(button){
  try{await api("/api/coach/matches/"+id,{method:"DELETE"});toast("Partida removida.");await loadMatches();await refreshPublic();}
  catch(error){toast(error.message);button.disabled=false;}
 }
+function squadPositionSelect(attribute,selected){
+ const labels=["Goleiro","Defensor","Meio-campo","Atacante"];
+ return '<select '+attribute+'>'+('<option value="" '+(!selected?"selected":"")+'>—</option>')+labels.map(position=>'<option value="'+position+'" '+(selected===position?"selected":"")+'>'+position+'</option>').join("")+'</select>';
+}
+function squadCardTier(type){
+ return ({Classic:"classic",Rare:"rare",Elite:"elite",Legend:"legend"})[type]||"classic";
+}
+function getFilteredSquad(){
+ const query=String($("squad-search")?.value||"").trim().toLocaleLowerCase("pt-BR");
+ const normalized=value=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
+ const position=$("squad-filter-position")?.value||"all";
+ const status=$("squad-filter-status")?.value||"all";
+ const filtered=coachSquad.filter(player=>{
+  const searchable=[player.display_name,player.roblox_username,"MYX-"+String(player.id).padStart(6,"0"),player.id].join(" ");
+  return (!query||normalized(searchable).includes(normalized(query)))
+   &&(position==="all"||player.primary_position===position||player.secondary_position===position)
+   &&(status==="all"||player.status===status);
+ });
+ const sort=$("squad-sort")?.value||"shirt";
+ filtered.sort((a,b)=>{
+  if(sort==="ovr")return (Number(b.ovr)||0)-(Number(a.ovr)||0)||String(a.display_name).localeCompare(String(b.display_name),"pt-BR");
+  if(sort==="goals")return (Number(b.goals)||0)-(Number(a.goals)||0);
+  if(sort==="matches")return (Number(b.matches_played)||0)-(Number(a.matches_played)||0);
+  if(sort==="name")return String(a.display_name).localeCompare(String(b.display_name),"pt-BR");
+  return (Number(a.shirt_number)||999)-(Number(b.shirt_number)||999)||String(a.display_name).localeCompare(String(b.display_name),"pt-BR");
+ });
+ return filtered;
+}
+function renderSquadManagement(){
+ const active=coachSquad.filter(player=>player.status==="active");
+ const rated=active.filter(player=>Number.isFinite(Number(player.ovr))&&player.ovr!==null&&player.ovr!=="");
+ const average=rated.length?Math.round(rated.reduce((sum,player)=>sum+Number(player.ovr),0)/rated.length):null;
+ $("squad-kpi-total").textContent=String(coachSquad.length).padStart(2,"0");
+ $("squad-kpi-active").textContent=String(active.length).padStart(2,"0");
+ $("squad-kpi-average").textContent=average===null?"—":String(average);
+ $("squad-kpi-goals").textContent=String(coachSquad.reduce((sum,player)=>sum+Number(player.goals||0),0)).padStart(2,"0");
+ $("metric-squad").textContent=String(active.length).padStart(2,"0");
+ const filtered=getFilteredSquad();
+ $("squad-results-count").textContent=filtered.length+" ATLETA"+(filtered.length===1?"":"S");
+ $("squad-card-grid").innerHTML=filtered.length?filtered.map(player=>{
+  const id=Number(player.id),tier=squadCardTier(player.card_type||"Classic");
+  const position=player.primary_position||"Sem posição";
+  const secondary=player.secondary_position?(" · "+esc(player.secondary_position)):"";
+  const inactive=player.status!=="active";
+  return '<article class="squad-admin-card tier-'+tier+(inactive?" is-inactive":"")+'">'
+   +'<div class="squad-admin-art"><img src="'+esc(player.skin_url)+'" alt="Skin de '+esc(player.display_name)+'"><span class="squad-admin-brand">MYSTRIX FC</span><span class="squad-admin-tier">'+esc(player.card_type||"Classic")+'</span><strong class="squad-admin-rating">'+(player.ovr==null?"—":Number(player.ovr))+'<small>OVR</small></strong><span class="squad-admin-number">#'+(player.shirt_number||"—")+'</span></div>'
+   +'<div class="squad-admin-info"><div class="squad-admin-meta"><span>'+esc(position.toUpperCase())+secondary+'</span><b class="'+(inactive?"inactive":"active")+'">'+(inactive?"FORA DO ELENCO":"ATIVO")+'</b></div>'
+   +'<strong class="squad-admin-name">'+esc(player.display_name)+'</strong><small class="squad-admin-handle">@'+esc(player.roblox_username)+' · MYX-'+String(id).padStart(6,"0")+'</small>'
+   +'<div class="squad-admin-stats"><span><b>'+Number(player.goals||0)+'</b><small>GOLS</small></span><span><b>'+Number(player.assists||0)+'</b><small>ASSIST.</small></span><span><b>'+Number(player.matches_played||0)+'</b><small>JOGOS</small></span></div>'
+   +'<button type="button" class="squad-admin-edit" data-edit-squad="'+id+'">Editar atleta <span>↗</span></button></div></article>';
+ }).join(""):'<div class="match-empty squad-no-results">Nenhum atleta corresponde aos filtros selecionados.</div>';
+ $("squad-rows").innerHTML=filtered.length?filtered.map(player=>'<tr data-squad-row="'+Number(player.id)+'"><td><img class="mini-avatar" src="'+esc(player.skin_url)+'" alt=""><b>'+esc(player.display_name)+'</b><br><small style="color:var(--muted)">@'+esc(player.roblox_username)+'</small><br><small style="color:#87dff7">MYX-'+String(player.id).padStart(6,"0")+'</small></td>'
+  +'<td>'+squadPositionSelect("data-position",player.primary_position)+'</td><td>'+squadPositionSelect("data-secondary-position",player.secondary_position)+'</td>'
+  +'<td><input data-shirt type="number" min="1" max="99" value="'+(player.shirt_number||"")+'"></td>'
+  +'<td><input data-ovr type="number" min="1" max="99" value="'+(player.ovr==null?"":player.ovr)+'"></td>'
+  +'<td><select data-card-type class="card-type-select"><option value="Classic" '+((player.card_type||"Classic")==="Classic"?"selected":"")+'>Classic</option><option value="Rare" '+(player.card_type==="Rare"?"selected":"")+'>Rare</option><option value="Elite" '+(player.card_type==="Elite"?"selected":"")+'>Elite</option><option value="Legend" '+(player.card_type==="Legend"?"selected":"")+'>Legend</option></select></td>'
+  +'<td><div class="stats-cell"><input data-goals type="number" min="0" max="9999" title="Gols" value="'+Number(player.goals||0)+'" aria-label="Gols"><input data-assists type="number" min="0" max="9999" title="Assistências" value="'+Number(player.assists||0)+'" aria-label="Assistências"><input data-matches-played type="number" min="0" max="9999" title="Partidas" value="'+Number(player.matches_played||0)+'" aria-label="Partidas"></div><small style="color:var(--muted)">Gols / Assistências / Jogos</small></td>'
+  +'<td><select data-status><option value="active" '+(player.status==="active"?"selected":"")+'>Ativo</option><option value="inactive" '+(player.status==="inactive"?"selected":"")+'>Fora do elenco</option></select></td>'
+  +'<td><button class="btn ghost small" data-save-player="'+Number(player.id)+'">Salvar</button></td></tr>').join("")
+  :'<tr><td colspan="9" style="color:var(--muted)">Nenhum atleta encontrado para esta busca.</td></tr>';
+ $("squad-rows").querySelectorAll("[data-save-player]").forEach(button=>button.addEventListener("click",()=>savePlayer(button)));
+}
+function bindSquadControls(){
+ ["squad-search","squad-filter-position","squad-filter-status","squad-sort"].forEach(id=>{
+  const control=$(id);if(!control)return;
+  control.addEventListener(id==="squad-search"?"input":"change",renderSquadManagement);
+ });
+ $("squad-card-grid").addEventListener("click",event=>{
+  const button=event.target.closest("[data-edit-squad]");if(!button)return;
+  const row=$("squad-rows").querySelector('[data-squad-row="'+Number(button.dataset.editSquad)+'"]');
+  if(!row){toast("Atleta fora dos filtros atuais.");return;}
+  row.scrollIntoView({behavior:"smooth",block:"center"});
+  row.classList.add("squad-row-focus");
+  setTimeout(()=>row.classList.remove("squad-row-focus"),1500);
+ });
+}
 async function loadSquad(){
  try{
   coachSquad=await api("/api/coach/squad");
-  $("metric-squad").textContent=String(coachSquad.filter(p=>p.status==="active").length).padStart(2,"0");
-  $("squad-rows").innerHTML=coachSquad.length?coachSquad.map(p=>'<tr data-squad-row="'+Number(p.id)+'"><td><img class="mini-avatar" src="'+esc(p.skin_url)+'" alt=""><b>'+esc(p.display_name)+'</b><br><small style="color:var(--muted)">@'+esc(p.roblox_username)+'</small><br><small style="color:#87dff7">MYX-'+String(p.id).padStart(6,"0")+'</small></td><td><select data-position><option '+(p.primary_position==="Goleiro"?"selected":"")+' value="Goleiro">Goleiro</option><option '+(p.primary_position==="Defensor"?"selected":"")+' value="Defensor">Defensor</option><option '+(p.primary_position==="Meio-campo"?"selected":"")+' value="Meio-campo">Meio-campo</option><option '+(p.primary_position==="Atacante"?"selected":"")+' value="Atacante">Atacante</option></select></td><td><input data-shirt type="number" min="1" max="99" value="'+(p.shirt_number||"")+'"></td><td><input data-ovr type="number" min="1" max="99" value="'+(p.ovr==null?"":p.ovr)+'"></td><td><select data-card-type class="card-type-select"><option value="Classic" '+((p.card_type||"Classic")==="Classic"?"selected":"")+'>Classic</option><option value="Rare" '+(p.card_type==="Rare"?"selected":"")+'>Rare</option><option value="Elite" '+(p.card_type==="Elite"?"selected":"")+'>Elite</option><option value="Legend" '+(p.card_type==="Legend"?"selected":"")+'>Legend</option></select></td><td><div class="stats-cell"><input data-goals type="number" min="0" max="9999" title="Gols" value="'+Number(p.goals||0)+'" aria-label="Gols"><input data-assists type="number" min="0" max="9999" title="Assistências" value="'+Number(p.assists||0)+'" aria-label="Assistências"><input data-matches-played type="number" min="0" max="9999" title="Partidas" value="'+Number(p.matches_played||0)+'" aria-label="Partidas"></div><small style="color:var(--muted)">Gols / Assistências / Jogos</small></td><td><select data-status><option value="active" '+(p.status==="active"?"selected":"")+'>Ativo</option><option value="inactive" '+(p.status==="inactive"?"selected":"")+'>Fora do elenco</option></select></td><td><button class="btn ghost small" data-save-player="'+Number(p.id)+'">Salvar</button></td></tr>').join(""):'<tr><td colspan="8" style="color:var(--muted)">Ainda não há atletas aprovados.</td></tr>';
-  $("squad-rows").querySelectorAll("[data-save-player]").forEach(button=>button.addEventListener("click",()=>savePlayer(button)));
- }catch(error){$("squad-rows").innerHTML='<tr><td colspan="8">'+esc(error.message)+'</td></tr>';}
+  renderSquadManagement();
+ }catch(error){
+  $("squad-card-grid").innerHTML='<div class="match-empty squad-no-results">'+esc(error.message)+'</div>';
+  $("squad-rows").innerHTML='<tr><td colspan="9">'+esc(error.message)+'</td></tr>';
+ }
 }
 async function savePlayer(button){
  const row=button.closest("tr");
  const id=Number(button.dataset.savePlayer);
  const body={
   primary_position:row.querySelector("[data-position]").value,
+  secondary_position:row.querySelector("[data-secondary-position]").value,
   shirt_number:row.querySelector("[data-shirt]").value,
   ovr:row.querySelector("[data-ovr]").value,
   card_type:row.querySelector("[data-card-type]").value,
