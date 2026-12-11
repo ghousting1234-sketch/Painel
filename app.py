@@ -1315,6 +1315,55 @@ async def coach_player_history(request: web.Request) -> web.Response:
     return json_response({"player":dict(player),"events":[dict(x) for x in events],"matches":[dict(x) for x in lineup]})
 
 
+async def public_player_career(request: web.Request) -> web.Response:
+    """Public career log for an active Mystrix player; private coach notes are excluded."""
+    try:
+        player_id = int(request.match_info["player_id"])
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Atleta inválido.")
+    with database() as conn:
+        player = conn.execute(
+            "SELECT id FROM players WHERE id=? AND status='active'",
+            (player_id,),
+        ).fetchone()
+        if not player:
+            raise web.HTTPNotFound(text="Atleta não encontrado.")
+
+        appearances = conn.execute(
+            """SELECT m.id AS match_id,m.opponent_name,m.match_date,m.competition,
+                      m.score_for,m.score_against,l.position,l.starter
+               FROM match_lineups l
+               JOIN matches m ON m.id=l.match_id
+               WHERE l.player_id=? AND l.team='mystrix' AND m.status='completed'
+               ORDER BY COALESCE(NULLIF(m.match_date,''),m.updated_at) DESC,m.id DESC
+               LIMIT 20""",
+            (player_id,),
+        ).fetchall()
+        events = conn.execute(
+            """SELECT e.id,e.event_type,e.minute,e.description,
+                      m.id AS match_id,m.opponent_name,m.match_date,m.competition
+               FROM match_events e
+               JOIN matches m ON m.id=e.match_id
+               WHERE e.player_id=? AND m.status='completed'
+                 AND e.event_type IN ('goal','assist','yellow_card','red_card','substitution')
+               ORDER BY COALESCE(NULLIF(m.match_date,''),m.updated_at) DESC,
+                        COALESCE(e.minute,999),e.id DESC
+               LIMIT 30""",
+            (player_id,),
+        ).fetchall()
+        appearance_count = conn.execute(
+            """SELECT COUNT(*) AS total
+               FROM match_lineups l JOIN matches m ON m.id=l.match_id
+               WHERE l.player_id=? AND l.team='mystrix' AND m.status='completed'""",
+            (player_id,),
+        ).fetchone()["total"]
+    return json_response({
+        "appearances": [dict(row) for row in appearances],
+        "events": [dict(row) for row in events],
+        "recorded_appearances": int(appearance_count),
+    })
+
+
 async def coach_strategies(request: web.Request) -> web.Response:
     await require_coach(request)
     if request.method=="GET":
@@ -1385,6 +1434,7 @@ def create_app() -> web.Application:
     app.router.add_get("/", index_page)
     app.router.add_get("/coach", index_page)
     app.router.add_get("/api/state", public_state)
+    app.router.add_get("/api/players/{player_id}/career", public_player_career)
     app.router.add_post("/api/applications", submit_application)
     app.router.add_post("/api/coach/login", coach_login)
     app.router.add_post("/api/coach/logout", coach_logout)
