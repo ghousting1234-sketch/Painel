@@ -449,6 +449,7 @@ button{cursor:pointer}
 @media(max-width:950px){.coach-layout{grid-template-columns:190px minmax(0,1fr)}.workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-dashboard-grid{grid-template-columns:1fr}.workspace-pitch-panel{grid-row:auto}.tactic-field-wrap .field{min-height:390px}}
 @media(max-width:720px){.coach-layout{width:calc(100% - 16px);display:block;margin:8px auto}.coach-side{position:static;min-height:0;display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:4px;margin-bottom:9px;padding:7px}.workspace-brand{flex:none;padding:0 7px 0 2px;margin:0;border:0}.workspace-brand img{width:29px;height:32px}.workspace-brand strong{font-size:14px}.workspace-brand small,.coach-side-label,.workspace-side-foot{display:none}.coach-tab{white-space:nowrap;flex:none;width:auto;padding:10px 9px;font-size:8px}.coach-tab .side-icon{display:none}.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{min-height:100px}.workspace-kpis .metric b{font-size:31px}.coach-header{align-items:flex-start}.coach-header h1{font-size:32px}.workspace-panel{padding:11px}.dashboard-field-wrap .field{min-height:270px}.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:block}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tactic-field-wrap .field{min-height:290px}.tactic-tools-title small{max-width:none}.tactic-timeline-panel{grid-template-columns:1fr}.reports-grid{grid-template-columns:1fr}.reports-wide{grid-column:auto}.reports-player-row{min-width:490px}.reports-player-table{overflow:auto}.coach-header .live-tag{flex:none}}
 @media(max-width:390px){.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{padding:10px}.tactic-tool{min-height:53px}.tactic-tool span{font-size:6px}.tactics-topbar{gap:4px}.tactics-mode,.tactics-toolbar-action{padding:7px 8px;font-size:7px}}
+.competition-table{width:100%;border-collapse:collapse;font-size:12px}.competition-table th,.competition-table td{padding:9px 8px;border-bottom:1px solid rgba(150,180,205,.12);text-align:left}.competition-table th{color:#7f9bad;font-size:9px;letter-spacing:.1em}.competition-card{padding:18px}.competition-card h3{margin:0 0 4px}.competition-card small{color:#88a0b3}
 </style>
 </head>
 <body>
@@ -568,6 +569,7 @@ button{cursor:pointer}
       <button class="coach-tab" data-coach-tab="tactics"><span class="side-icon">⌖</span>Tactics Studio</button>
       <button class="coach-tab" data-coach-tab="reports"><span class="side-icon">▥</span>Reports & Analytics</button>
       <button class="coach-tab" data-coach-tab="trophies"><span class="side-icon">♜</span>Trophy Room</button>
+      <button class="coach-tab" data-coach-tab="competitions"><span class="side-icon">🏆</span>Competitions & Reports</button>
       <div class="coach-side-label side-label-spaced">ADMINISTRAÇÃO</div>
       <button class="coach-tab" data-coach-tab="applications"><span class="side-icon">＋</span>Recruitment</button>
       <div class="workspace-side-foot"><span class="pulse"></span> MYX COMMAND SYSTEM <small>CLUB SEASON · 2026</small></div>
@@ -695,6 +697,50 @@ button{cursor:pointer}
           <div class="form-message" id="trophy-form-message"></div>
         </div>
         <div class="panel panel-pad"><div class="panel-title"><strong>Conquistas cadastradas</strong><button class="btn ghost small" id="refresh-trophies">Atualizar ↻</button></div><div id="coach-trophy-list" class="coach-trophy-list"><div class="match-empty">Carregando conquistas...</div></div></div>
+      </section>
+
+      <section class="coach-view" id="coach-view-competitions">
+        <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / COMPETITION CONTROL</div><h1>Central de Competições.</h1><p>Cadastre campeonatos e acompanhe a classificação calculada pelos resultados lançados.</p></div></div>
+        <section class="workspace-panel" style="margin-bottom:18px;padding:20px">
+          <div class="workspace-panel-head"><div><small>SEASON MANAGEMENT</small><strong>Nova competição</strong></div></div>
+          <form id="competition-form" class="form-grid">
+            <div class="field-group"><label for="competition-name">Nome *</label><input id="competition-name" maxlength="80" required placeholder="Ex.: Liga Mystrix"></div>
+            <div class="field-group"><label for="competition-season">Temporada</label><input id="competition-season" maxlength="24" placeholder="2026"></div>
+            <div class="field-group"><button class="btn" type="submit">Criar competição ↗</button></div>
+          </form>
+        </section>
+        <div id="coach-competition-list" class="reports-grid"><div class="match-empty">Carregando competições...</div></div>
+        <section class="workspace-panel" style="margin:18px 0;padding:20px">
+          <div class="workspace-panel-head"><div><small>MATCH REPORT</small><strong>Escalações e eventos da partida</strong></div></div>
+          <div class="form-grid">
+            <div class="field-group"><label for="detail-match-select">Partida</label><select id="detail-match-select"><option value="">Selecione uma partida</option></select></div>
+            <div class="field-group"><label for="detail-event-type">Evento</label><select id="detail-event-type"><option value="goal">Gol</option><option value="assist">Assistência</option><option value="yellow_card">Cartão amarelo</option><option value="red_card">Cartão vermelho</option><option value="substitution">Substituição</option><option value="note">Observação</option></select></div>
+            <div class="field-group"><label for="detail-event-player">Atleta do Mystrix</label><select id="detail-event-player"><option value="">Sem atleta</option></select></div>
+            <div class="field-group"><label for="detail-event-minute">Minuto</label><input id="detail-event-minute" type="number" min="0" max="150" placeholder="Ex.: 32"></div>
+            <div class="field-group"><label for="detail-event-description">Descrição</label><input id="detail-event-description" maxlength="180" placeholder="Ex.: Finalização após cruzamento"></div>
+            <div class="field-group"><button class="btn ghost" id="add-match-event" type="button">Adicionar evento +</button></div>
+          </div>
+          <div id="detail-event-list" class="match-list" style="margin-top:14px"></div>
+          <div class="form-grid" style="margin-top:18px">
+            <div class="field-group"><label for="lineup-team">Equipe</label><select id="lineup-team"><option value="mystrix">Mystrix FC</option><option value="opponent">Adversário</option></select></div>
+            <div class="field-group"><label for="lineup-player">Atleta do Mystrix</label><select id="lineup-player"></select></div>
+            <div class="field-group"><label for="lineup-opponent-name">Nome do atleta rival</label><input id="lineup-opponent-name" maxlength="70" placeholder="Nome do jogador adversário"></div>
+            <div class="field-group"><label for="lineup-position">Posição</label><input id="lineup-position" maxlength="30" placeholder="Ex.: Atacante"></div>
+            <div class="field-group"><button class="btn ghost" id="add-lineup-player" type="button">Adicionar à escalação +</button></div>
+          </div>
+          <div id="detail-lineup-list" class="match-list" style="margin-top:14px"></div>
+          <button class="btn" id="save-match-details" type="button" style="margin-top:16px">Salvar relatório da partida ↗</button>
+        </section>
+        <section class="workspace-panel" style="padding:20px">
+          <div class="workspace-panel-head"><div><small>PLAYER CAREER</small><strong>Histórico individual</strong></div></div>
+          <div class="field-group"><label for="history-player-select">Atleta</label><select id="history-player-select"><option value="">Selecione um atleta</option></select></div>
+          <div id="player-history-results" class="match-list" style="margin-top:14px"></div>
+        </section>
+        <section class="workspace-panel" style="margin-top:18px;padding:20px">
+          <div class="workspace-panel-head"><div><small>TACTICS LIBRARY</small><strong>Estratégias salvas</strong></div></div>
+          <div class="form-grid"><div class="field-group"><label for="strategy-name">Nome da estratégia</label><input id="strategy-name" maxlength="70" placeholder="Ex.: Pressão alta 4-3-3"></div><div class="field-group"><button class="btn" id="save-strategy" type="button">Salvar estratégia atual</button></div></div>
+          <div id="strategy-list" class="match-list" style="margin-top:14px"></div>
+        </section>
       </section>
       <section class="coach-view" id="coach-view-matches">
         <div class="coach-header"><div><div class="kicker">MYX / MATCH OPERATIONS</div><h1>Central de partidas.</h1><p>Cadastre o adversário, coloque o escudo dele e atualize o placar depois do confronto.</p></div><span class="live-tag"><i></i> AGENDA DO CLUBE</span></div>
@@ -952,8 +998,54 @@ if(!isCoach){
  $("trophy-form").addEventListener("submit",createTrophy);
  $("refresh-trophies").addEventListener("click",loadTrophies);
  bindTacticsStudio();
+ bindCompetitionWorkspace();
  toggleCreateMatchScores();
  api("/api/coach/me").then(()=>loadCoachDashboard()).catch(()=>{});
+}
+
+let detailEvents=[],detailLineups=[],coachMatchesCache=[],coachPlayersCache=[];
+async function loadCompetitionWorkspace(){
+ try{
+  const [competitions,matches,players,strategies]=await Promise.all([
+   api("/api/coach/competitions"),api("/api/coach/matches"),api("/api/coach/squad"),api("/api/coach/strategies")
+  ]);
+  coachMatchesCache=matches;coachPlayersCache=players;
+  $("coach-competition-list").innerHTML=competitions.length?competitions.map(c=>'<article class="workspace-panel competition-card"><h3>'+esc(c.name)+'</h3><small>'+esc(c.season||"Temporada não definida")+'</small><table class="competition-table"><thead><tr><th>#</th><th>CLUBE</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>PTS</th></tr></thead><tbody>'+c.standings.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.club)+'</td><td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.draws+'</td><td>'+x.losses+'</td><td>'+(x.gf-x.ga)+'</td><td><b>'+x.points+'</b></td></tr>').join("")+'</tbody></table><button class="text-action" data-delete-competition="'+c.id+'">Excluir competição</button></article>').join(""):'<div class="match-empty">Nenhuma competição cadastrada.</div>';
+  $("detail-match-select").innerHTML='<option value="">Selecione uma partida</option>'+matches.map(m=>'<option value="'+m.id+'">'+esc(m.opponent_name)+' · '+esc(m.match_date||"Sem data")+'</option>').join("");
+  const playerOptions='<option value="">Selecione um atleta</option>'+players.map(p=>'<option value="'+p.id+'">'+esc(p.display_name)+'</option>').join("");
+  $("detail-event-player").innerHTML='<option value="">Sem atleta</option>'+playerOptions.replace('<option value="">Selecione um atleta</option>',"");
+  $("lineup-player").innerHTML=playerOptions;$("history-player-select").innerHTML=playerOptions;
+  $("strategy-list").innerHTML=strategies.length?strategies.map(s=>'<div class="match-row"><div><strong>'+esc(s.name)+'</strong><small>'+esc(s.formation)+' · '+new Date(s.updated_at).toLocaleDateString("pt-BR")+'</small></div><button class="text-action" data-delete-strategy="'+s.id+'">Excluir</button></div>').join(""):'<div class="match-empty">Nenhuma estratégia salva.</div>';
+ }catch(e){toast(e.message);}
+}
+async function loadMatchDetailEditor(){
+ const id=$("detail-match-select").value;if(!id){detailEvents=[];detailLineups=[];renderMatchDetailEditor();return;}
+ try{const d=await api("/api/coach/matches/"+id+"/details");detailEvents=d.events||[];detailLineups=d.lineups||[];renderMatchDetailEditor();}catch(e){toast(e.message);}
+}
+function renderMatchDetailEditor(){
+ $("detail-event-list").innerHTML=detailEvents.length?detailEvents.map((e,i)=>'<div class="match-row"><div><strong>'+esc(e.event_type)+' · '+esc(e.display_name||e.description||"Evento")+'</strong><small>'+(e.minute??"—")+' min</small></div><button class="text-action" data-remove-event="'+i+'">Remover</button></div>').join(""):'<div class="match-empty">Nenhum evento registrado.</div>';
+ $("detail-lineup-list").innerHTML=detailLineups.length?detailLineups.map((l,i)=>'<div class="match-row"><div><strong>'+esc(l.current_name||l.player_name)+'</strong><small>'+esc(l.team)+' · '+esc(l.position||"Sem posição")+'</small></div><button class="text-action" data-remove-lineup="'+i+'">Remover</button></div>').join(""):'<div class="match-empty">Nenhuma escalação registrada.</div>';
+}
+async function saveMatchDetailEditor(){
+ const id=$("detail-match-select").value;if(!id){toast("Selecione uma partida.");return;}
+ try{await api("/api/coach/matches/"+id+"/details",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:detailEvents,lineups:detailLineups})});toast("Relatório da partida salvo.");await loadMatchDetailEditor();}catch(e){toast(e.message);}
+}
+async function saveCurrentStrategy(){
+ const name=$("strategy-name").value.trim();if(!name){toast("Dê um nome para a estratégia.");return;}
+ try{const current=await api("/api/coach/tactics");await api("/api/coach/strategies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,formation:current.formation,positions:current.players.map(p=>({id:p.id,x:p.x,y:p.y})),annotations:current.annotations||[]})});$("strategy-name").value="";toast("Estratégia salva na biblioteca.");await loadCompetitionWorkspace();}catch(e){toast(e.message);}
+}
+function bindCompetitionWorkspace(){
+ $("competition-form").addEventListener("submit",async e=>{e.preventDefault();try{await api("/api/coach/competitions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("competition-name").value,season:$("competition-season").value})});$("competition-form").reset();toast("Competição cadastrada.");await loadCompetitionWorkspace();}catch(x){toast(x.message);}});
+ $("detail-match-select").addEventListener("change",loadMatchDetailEditor);
+ $("add-match-event").addEventListener("click",()=>{const pid=$("detail-event-player").value;detailEvents.push({event_type:$("detail-event-type").value,player_id:pid?Number(pid):null,minute:$("detail-event-minute").value?Number($("detail-event-minute").value):null,description:$("detail-event-description").value});$("detail-event-description").value="";$("detail-event-minute").value="";renderMatchDetailEditor();});
+ $("add-lineup-player").addEventListener("click",()=>{const team=$("lineup-team").value;const player=$("lineup-player").value;const name=$("lineup-opponent-name").value.trim();if(team==="mystrix"&&!player){toast("Selecione o atleta do Mystrix.");return;}if(team==="opponent"&&!name){toast("Informe o nome do atleta adversário.");return;}detailLineups.push({team,player_id:team==="mystrix"?Number(player):null,player_name:team==="opponent"?name:"",position:$("lineup-position").value,starter:true});$("lineup-opponent-name").value="";renderMatchDetailEditor();});
+ $("save-match-details").addEventListener("click",saveMatchDetailEditor);
+ $("save-strategy").addEventListener("click",saveCurrentStrategy);
+ $("history-player-select").addEventListener("change",async()=>{const id=$("history-player-select").value;if(!id){$("player-history-results").innerHTML="";return;}try{const d=await api("/api/coach/players/"+id+"/history");const rows=[...d.events.map(e=>({label:e.event_type,match:e.opponent_name,date:e.match_date,extra:(e.minute??"—")+" min"})),...d.matches.map(m=>({label:"Escalação · "+(m.position||"sem posição"),match:m.opponent_name,date:m.match_date,extra:m.starter?"Titular":"Reserva"}))];$("player-history-results").innerHTML=rows.length?rows.map(x=>'<div class="match-row"><div><strong>'+esc(x.label)+'</strong><small>'+esc(x.match)+' · '+esc(x.date||"Sem data")+'</small></div><span>'+esc(x.extra)+'</span></div>').join(""):'<div class="match-empty">Sem histórico registrado para este atleta.</div>';}catch(e){toast(e.message);}});
+ $("coach-competition-list").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-competition]");if(!b)return;if(!confirm("Excluir esta competição? Os resultados das partidas não serão apagados."))return;try{await api("/api/coach/competitions/"+b.dataset.deleteCompetition,{method:"DELETE"});await loadCompetitionWorkspace();}catch(x){toast(x.message);}});
+ $("strategy-list").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-strategy]");if(!b)return;try{await api("/api/coach/strategies/"+b.dataset.deleteStrategy,{method:"DELETE"});await loadCompetitionWorkspace();}catch(x){toast(x.message);}});
+ $("detail-event-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-event]");if(!b)return;detailEvents.splice(Number(b.dataset.removeEvent),1);renderMatchDetailEditor();});
+ $("detail-lineup-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-lineup]");if(!b)return;detailLineups.splice(Number(b.dataset.removeLineup),1);renderMatchDetailEditor();});
 }
 function showCoachTab(tab){
  document.querySelectorAll("[data-coach-tab]").forEach(x=>x.classList.toggle("active",x.dataset.coachTab===tab));
@@ -961,6 +1053,7 @@ function showCoachTab(tab){
  const target=$("coach-view-"+tab);if(target)target.classList.add("active");
  if(tab==="tactics"){renderTacticAnnotations();renderTacticsRoster();}
  if(tab==="reports"&&publicState)renderWorkspaceOverview(publicState);
+ if(tab==="competitions")loadCompetitionWorkspace();
 }
 async function loadCoachDashboard(){
  try{
