@@ -417,6 +417,110 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         public = await (await self.client.get("/api/state")).json()
         self.assertEqual(public["trophies"], [])
 
+    async def test_myx_legends_preserve_snapshots_and_are_coach_managed(self):
+        now = myx.utc_now()
+        with myx.database() as conn:
+            first = conn.execute(
+                """INSERT INTO players
+                   (display_name,roblox_username,primary_position,card_type,ovr,status,
+                    skin_data,skin_mime,joined_at,goals,assists,matches_played,shirt_number)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                ("Legend One", "legend_one_ci", "Atacante", "Elite", 91, "reserve",
+                 PNG, "image/png", now, 41, 22, 55, 10),
+            )
+            first_id = int(first.lastrowid)
+            second = conn.execute(
+                """INSERT INTO players
+                   (display_name,roblox_username,primary_position,card_type,ovr,status,
+                    skin_data,skin_mime,joined_at,goals,assists,matches_played,shirt_number)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                ("Legend Two", "legend_two_ci", "Meio-campo", "Legend", 94, "inactive",
+                 PNG, "image/png", now, 18, 37, 62, 8),
+            )
+            second_id = int(second.lastrowid)
+
+        denied = await self.client.get("/api/coach/legends")
+        self.assertEqual(denied.status, 401)
+        denied_create = await self.client.post(
+            "/api/coach/legends",
+            json={"player_id": first_id, "inducted_season": "2026", "legacy_title": "Ídolo"},
+        )
+        self.assertEqual(denied_create.status, 401)
+
+        await self.coach_login()
+        first_created = await self.client.post(
+            "/api/coach/legends",
+            json={
+                "player_id": first_id, "inducted_season": "2025",
+                "legacy_title": "Artilheiro histórico", "achievements": "41 gols e 22 assistências",
+                "story": "Decisivo na campanha que marcou a história do clube.", "featured": True,
+            },
+        )
+        self.assertEqual(first_created.status, 201, await first_created.text())
+        first_legend_id = (await first_created.json())["id"]
+
+        duplicate = await self.client.post(
+            "/api/coach/legends",
+            json={"player_id": first_id, "inducted_season": "2026", "legacy_title": "Outra homenagem"},
+        )
+        self.assertEqual(duplicate.status, 409)
+
+        second_created = await self.client.post(
+            "/api/coach/legends",
+            json={
+                "player_id": second_id, "inducted_season": "2026",
+                "legacy_title": "Maestro MYX", "achievements": "37 assistências",
+                "story": "Referência técnica da equipe.", "featured": True,
+            },
+        )
+        self.assertEqual(second_created.status, 201, await second_created.text())
+        second_legend_id = (await second_created.json())["id"]
+
+        public = await (await self.client.get("/api/state")).json()
+        self.assertEqual(len(public["legends"]), 2)
+        self.assertEqual(public["stats"]["legends"], 2)
+        self.assertEqual(public["legends"][0]["id"], second_legend_id)
+        self.assertTrue(public["legends"][0]["featured"])
+        self.assertFalse(next(x for x in public["legends"] if x["id"] == first_legend_id)["featured"])
+        self.assertNotIn("roblox_username", str(public["legends"]))
+
+        portrait = await self.client.get(f"/media/legend/{first_legend_id}")
+        self.assertEqual(portrait.status, 200)
+        self.assertEqual(portrait.headers["Content-Type"], "image/png")
+        self.assertEqual(await portrait.read(), PNG)
+
+        with myx.database() as conn:
+            conn.execute("UPDATE players SET status='inactive',goals=0,ovr=50 WHERE id=?", (first_id,))
+        coach_list = await (await self.client.get("/api/coach/legends")).json()
+        snapshot = next(x for x in coach_list if x["id"] == first_legend_id)
+        self.assertEqual(snapshot["display_name"], "Legend One")
+        self.assertEqual(snapshot["ovr"], 91)
+        self.assertEqual(snapshot["goals"], 41)
+        self.assertEqual(snapshot["assists"], 22)
+        self.assertEqual(snapshot["matches_played"], 55)
+        self.assertEqual(snapshot["player_id"], first_id)
+
+        updated = await self.client.patch(
+            f"/api/coach/legends/{first_legend_id}",
+            json={"legacy_title": "Lenda eterna", "inducted_season": "2024", "story": "História atualizada."},
+        )
+        self.assertEqual(updated.status, 200)
+        invalid = await self.client.patch(
+            f"/api/coach/legends/{first_legend_id}", json={"featured": "yes"}
+        )
+        self.assertEqual(invalid.status, 400)
+
+        deleted = await self.client.delete(f"/api/coach/legends/{first_legend_id}")
+        self.assertEqual(deleted.status, 200)
+        missing_portrait = await self.client.get(f"/media/legend/{first_legend_id}")
+        self.assertEqual(missing_portrait.status, 404)
+        public_after = await (await self.client.get("/api/state")).json()
+        self.assertEqual([x["id"] for x in public_after["legends"]], [second_legend_id])
+        with myx.database() as conn:
+            preserved_player = conn.execute("SELECT display_name,status FROM players WHERE id=?", (first_id,)).fetchone()
+        self.assertEqual(preserved_player["display_name"], "Legend One")
+        self.assertEqual(preserved_player["status"], "inactive")
+
     async def test_coach_login_rate_limits_repeated_failures(self):
         for _ in range(5):
             response = await self.client.post(

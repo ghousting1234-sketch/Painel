@@ -177,6 +177,30 @@ def initialize_database() -> None:
             CREATE INDEX IF NOT EXISTS idx_trophies_season
                 ON trophies(season, created_at);
 
+            CREATE TABLE IF NOT EXISTS club_legends (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player_id INTEGER UNIQUE,
+                display_name TEXT NOT NULL,
+                primary_position TEXT NOT NULL,
+                card_type TEXT NOT NULL DEFAULT 'Classic',
+                ovr INTEGER,
+                goals INTEGER NOT NULL DEFAULT 0,
+                assists INTEGER NOT NULL DEFAULT 0,
+                matches_played INTEGER NOT NULL DEFAULT 0,
+                shirt_number INTEGER,
+                inducted_season TEXT NOT NULL,
+                legacy_title TEXT NOT NULL,
+                achievements TEXT NOT NULL DEFAULT '',
+                story TEXT NOT NULL DEFAULT '',
+                image_data BLOB NOT NULL,
+                image_mime TEXT NOT NULL,
+                featured INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE SET NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_club_legends_featured
+                ON club_legends(featured, inducted_season, id);
+
             CREATE TABLE IF NOT EXISTS competitions (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
@@ -597,6 +621,184 @@ def public_trophies(conn: sqlite3.Connection) -> list[dict]:
     return [serialize_trophy(row) for row in rows]
 
 
+def legend_image_url(row: sqlite3.Row) -> str:
+    return f"/media/legend/{int(row['id'])}"
+
+
+def serialize_legend(row: sqlite3.Row, include_player_id: bool = False) -> dict:
+    payload = {
+        "id": int(row["id"]),
+        "display_name": row["display_name"],
+        "primary_position": row["primary_position"],
+        "card_type": row["card_type"],
+        "ovr": row["ovr"],
+        "goals": int(row["goals"]),
+        "assists": int(row["assists"]),
+        "matches_played": int(row["matches_played"]),
+        "shirt_number": row["shirt_number"],
+        "inducted_season": row["inducted_season"],
+        "legacy_title": row["legacy_title"],
+        "achievements": row["achievements"],
+        "story": row["story"],
+        "image_url": legend_image_url(row),
+        "featured": bool(row["featured"]),
+        "created_at": row["created_at"],
+    }
+    if include_player_id:
+        payload["player_id"] = int(row["player_id"]) if row["player_id"] is not None else None
+    return payload
+
+
+def public_legends(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute(
+        """SELECT * FROM club_legends
+           ORDER BY featured DESC,
+                    CASE WHEN inducted_season GLOB '[0-9][0-9][0-9][0-9]'
+                         THEN CAST(inducted_season AS INTEGER) ELSE 0 END DESC,
+                    ovr DESC,goals DESC,matches_played DESC,id DESC"""
+    ).fetchall()
+    return [serialize_legend(row) for row in rows]
+
+
+async def coach_legends(request: web.Request) -> web.Response:
+    await require_coach(request)
+    with database() as conn:
+        rows = conn.execute(
+            """SELECT * FROM club_legends
+               ORDER BY featured DESC,inducted_season DESC,id DESC"""
+        ).fetchall()
+    return json_response([serialize_legend(row, include_player_id=True) for row in rows])
+
+
+async def create_legend(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    data = await read_json(request)
+    try:
+        player_id = int(data.get("player_id"))
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Selecione um atleta válido do Mystrix.")
+    season = safe_text(data.get("inducted_season"), 24, "temporada de entrada", True)
+    legacy_title = safe_text(data.get("legacy_title"), 80, "título da lenda", True)
+    achievements = safe_text(data.get("achievements"), 280, "conquistas")
+    story = safe_text(data.get("story"), 700, "história")
+    featured = data.get("featured", False)
+    if not isinstance(featured, bool):
+        raise web.HTTPBadRequest(text="A opção de destaque precisa ser verdadeira ou falsa.")
+
+    try:
+        with database() as conn:
+            player = conn.execute(
+                """SELECT id,display_name,primary_position,card_type,ovr,goals,assists,
+                          matches_played,shirt_number,skin_data,skin_mime
+                   FROM players WHERE id=?""",
+                (player_id,),
+            ).fetchone()
+            if not player:
+                raise web.HTTPNotFound(text="Atleta não encontrado no cadastro do clube.")
+            existing = conn.execute(
+                "SELECT id FROM club_legends WHERE player_id=?",
+                (player_id,),
+            ).fetchone()
+            if existing:
+                raise web.HTTPConflict(text="Esse atleta já foi imortalizado no MYX LEGENDS.")
+            if featured:
+                conn.execute("UPDATE club_legends SET featured=0")
+            cursor = conn.execute(
+                """INSERT INTO club_legends
+                   (player_id,display_name,primary_position,card_type,ovr,goals,assists,
+                    matches_played,shirt_number,inducted_season,legacy_title,achievements,
+                    story,image_data,image_mime,featured,created_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    player_id, player["display_name"], player["primary_position"],
+                    player["card_type"] or "Classic", player["ovr"],
+                    int(player["goals"]), int(player["assists"]), int(player["matches_played"]),
+                    player["shirt_number"], season, legacy_title, achievements, story,
+                    sqlite3.Binary(bytes(player["skin_data"])), player["skin_mime"],
+                    1 if featured else 0, utc_now(),
+                ),
+            )
+            legend_id = int(cursor.lastrowid)
+    except sqlite3.IntegrityError:
+        raise web.HTTPConflict(text="Esse atleta já possui uma homenagem no MYX LEGENDS.")
+    return json_response({
+        "id": legend_id,
+        "message": "Atleta imortalizado no MYX LEGENDS. O registro histórico foi preservado.",
+    }, status=201)
+
+
+async def update_legend(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        legend_id = int(request.match_info["legend_id"])
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Registro de lenda inválido.")
+    data = await read_json(request)
+    updates: dict[str, object] = {}
+    text_fields = {
+        "inducted_season": (24, "temporada de entrada", True),
+        "legacy_title": (80, "título da lenda", True),
+        "achievements": (280, "conquistas", False),
+        "story": (700, "história", False),
+    }
+    for field, (limit, label, required) in text_fields.items():
+        if field in data:
+            updates[field] = safe_text(data[field], limit, label, required)
+    if "featured" in data:
+        if not isinstance(data["featured"], bool):
+            raise web.HTTPBadRequest(text="A opção de destaque precisa ser verdadeira ou falsa.")
+        updates["featured"] = 1 if data["featured"] else 0
+    if not updates:
+        raise web.HTTPBadRequest(text="Nenhuma alteração informada.")
+    with database() as conn:
+        row = conn.execute("SELECT id FROM club_legends WHERE id=?", (legend_id,)).fetchone()
+        if not row:
+            raise web.HTTPNotFound(text="Lenda não encontrada.")
+        if updates.get("featured") == 1:
+            conn.execute("UPDATE club_legends SET featured=0")
+        assignments = ",".join(f"{column}=?" for column in updates)
+        conn.execute(
+            f"UPDATE club_legends SET {assignments} WHERE id=?",
+            (*updates.values(), legend_id),
+        )
+    return json_response({"id": legend_id, "updated": list(updates)})
+
+
+async def delete_legend(request: web.Request) -> web.Response:
+    await require_coach(request)
+    check_origin(request)
+    try:
+        legend_id = int(request.match_info["legend_id"])
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Registro de lenda inválido.")
+    with database() as conn:
+        cursor = conn.execute("DELETE FROM club_legends WHERE id=?", (legend_id,))
+        if cursor.rowcount == 0:
+            raise web.HTTPNotFound(text="Lenda não encontrada.")
+    return json_response({"id": legend_id, "deleted": True})
+
+
+async def legend_image(request: web.Request) -> web.Response:
+    try:
+        legend_id = int(request.match_info["legend_id"])
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Registro de lenda inválido.")
+    with database() as conn:
+        row = conn.execute(
+            "SELECT image_data,image_mime FROM club_legends WHERE id=?",
+            (legend_id,),
+        ).fetchone()
+    if not row or row["image_data"] is None:
+        raise web.HTTPNotFound(text="Imagem da lenda não encontrada.")
+    return web.Response(
+        body=bytes(row["image_data"]),
+        content_type=row["image_mime"],
+        headers={"Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff"},
+    )
+
+
 async def coach_trophies(request: web.Request) -> web.Response:
     await require_coach(request)
     with database() as conn:
@@ -738,6 +940,7 @@ async def public_state(request: web.Request) -> web.Response:
         ).fetchone()
         matches = public_matches(conn)
         trophies = public_trophies(conn)
+        legends = public_legends(conn)
         analytics = club_analytics(conn, players)
         competition_rows = conn.execute("SELECT * FROM competitions WHERE status='active' ORDER BY season DESC,name").fetchall()
         completed_rows = conn.execute("SELECT * FROM matches WHERE status='completed'").fetchall()
@@ -770,6 +973,7 @@ async def public_state(request: web.Request) -> web.Response:
         },
         "matches": matches,
         "trophies": trophies,
+        "legends": legends,
         "competitions": competitions,
         "analytics": analytics,
         "stats": {
@@ -777,6 +981,7 @@ async def public_state(request: web.Request) -> web.Response:
             "upcoming_matches": len(matches["upcoming"]),
             "played_matches": len(matches["recent"]),
             "trophies": len(trophies),
+            "legends": len(legends),
         },
     })
 
@@ -1461,6 +1666,11 @@ def create_app() -> web.Application:
     app.router.add_patch("/api/coach/trophies/{trophy_id}", update_trophy)
     app.router.add_delete("/api/coach/trophies/{trophy_id}", delete_trophy)
     app.router.add_get("/media/trophy/{trophy_id}", trophy_image)
+    app.router.add_get("/api/coach/legends", coach_legends)
+    app.router.add_post("/api/coach/legends", create_legend)
+    app.router.add_patch("/api/coach/legends/{legend_id}", update_legend)
+    app.router.add_delete("/api/coach/legends/{legend_id}", delete_legend)
+    app.router.add_get("/media/legend/{legend_id}", legend_image)
     app.router.add_post("/api/coach/matches", create_match)
     app.router.add_patch("/api/coach/matches/{match_id}", update_match)
     app.router.add_delete("/api/coach/matches/{match_id}", delete_match)

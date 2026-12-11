@@ -632,6 +632,52 @@ button{cursor:pointer}
 .player-hub-disclaimer{padding:10px 12px;border-left:2px solid rgba(19,200,244,.55);background:rgba(19,200,244,.045);color:#809bb0;font-size:9px;line-height:1.65}
 @media(max-width:680px){.player-hub-cover{grid-template-columns:1fr;gap:14px;padding:12px}.player-hub-card{width:min(290px,100%);min-height:330px;margin:auto}.player-hub-identity{text-align:center}.player-hub-identity .player-profile-idline,.player-hub-position{justify-content:center}.player-hub-identity p{margin:13px auto 0}.player-hub-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player-hub-history-grid{grid-template-columns:1fr}.player-hub-match-row{grid-template-columns:auto minmax(0,1fr)}.player-hub-appearance-tag{grid-column:2;text-align:left;max-width:none}.player-hub-section-head strong{font-size:21px}}
 
+/* MYX LEGENDS · permanent club hall of fame */
+.legend-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.legend-summary>div,.legend-admin-summary>div{padding:13px 15px;border:1px solid rgba(19,200,244,.18);border-radius:11px;background:linear-gradient(145deg,rgba(13,34,51,.9),rgba(5,16,28,.9))}
+.legend-summary b{display:block;color:#9ceeff;font:900 30px "Barlow Condensed"}
+.legend-summary span{color:#8da8bc;font-size:8px;font-weight:900;letter-spacing:.1em}
+.legend-featured{position:relative;display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);align-items:center;gap:24px;min-height:245px;margin:18px 0 20px;padding:24px 30px;overflow:hidden;border:1px solid rgba(176,204,226,.34);border-radius:18px;background:radial-gradient(ellipse at 18% 48%,rgba(16,159,194,.24),transparent 46%),linear-gradient(115deg,#152c40,#071320 75%);box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.24)}
+.legend-featured:after{content:"LEGENDS";position:absolute;right:10px;bottom:-49px;color:rgba(255,255,255,.035);font:900 130px "Barlow Condensed";pointer-events:none}
+.legend-featured-image{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:195px}
+.legend-featured-image img{width:100%;max-width:175px;height:190px;object-fit:contain;filter:drop-shadow(0 13px 22px rgba(0,0,0,.55))}
+.legend-featured-copy{position:relative;z-index:1}
+.legend-featured-copy small{color:#8deaff;font-size:9px;font-weight:900;letter-spacing:.17em}
+.legend-featured-copy h3{margin:8px 0;color:#f3f9ff;font:900 clamp(30px,4vw,45px)/.96 "Barlow Condensed";text-transform:uppercase}
+.legend-featured-copy p{margin:7px 0;color:#a9bdce;font-size:11px;line-height:1.65}
+.legend-featured-rating{display:inline-flex;align-items:center;gap:7px;margin-top:6px;padding:7px 10px;border:1px solid rgba(19,200,244,.28);border-radius:8px;background:rgba(19,200,244,.09);color:#a5efff;font-size:9px;font-weight:900;letter-spacing:.1em}
+.legend-featured-rating b{font:900 20px "Barlow Condensed"}
+.legends-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.legend-card{position:relative;overflow:hidden;padding:16px;border:1px solid rgba(19,200,244,.22);border-radius:15px;background:radial-gradient(ellipse at 50% 0%,rgba(20,130,170,.18),transparent 58%),linear-gradient(155deg,#10263a,#071321 80%);transition:transform .2s ease,border-color .2s ease}
+.legend-card:hover{transform:translateY(-3px);border-color:rgba(137,235,255,.65)}
+.legend-card-art{position:relative;display:flex;align-items:center;justify-content:center;height:150px;margin:-2px -2px 12px;overflow:hidden;border:1px solid rgba(180,220,240,.12);border-radius:11px;background:linear-gradient(150deg,rgba(100,158,181,.12),rgba(3,12,21,.5))}
+.legend-card-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 9px 15px rgba(0,0,0,.45))}
+.legend-card-ovr{position:absolute;top:9px;left:10px;display:grid;gap:0;color:#9ceeff;font:900 25px/.9 "Barlow Condensed";text-shadow:0 2px 10px #000}
+.legend-card-ovr small{font:800 7px Arial;letter-spacing:.1em}
+.legend-card h3{margin:4px 0;color:#f1f8ff;font:900 23px/1 "Barlow Condensed";text-transform:uppercase}
+.legend-card-position{color:#91eaff;font-size:8px;font-weight:900;letter-spacing:.13em}
+.legend-card-title{margin:8px 0;color:#e0edf8;font-size:10px;font-weight:800}
+.legend-card-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.legend-card-meta span{padding:5px 7px;border:1px solid rgba(19,200,244,.16);border-radius:6px;background:rgba(19,200,244,.05);color:#9fc5d8;font-size:8px;font-weight:800}
+.legend-card-story{margin:9px 0 0;color:#93aabe;font-size:9px;line-height:1.65}
+.legend-admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.legend-admin-summary small{display:block;color:#819cb2;font-size:8px;font-weight:900;letter-spacing:.1em}
+.legend-admin-summary strong{display:block;margin-top:6px;color:#a4efff;font:900 28px "Barlow Condensed"}
+.legend-create-panel,.legend-admin-list-panel{padding:20px;margin-bottom:16px}
+.legend-admin-list{display:grid;gap:12px}
+.legend-admin-card{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;padding:13px;border:1px solid rgba(19,200,244,.18);border-radius:12px;background:rgba(255,255,255,.025)}
+.legend-admin-card>img{width:108px;height:135px;object-fit:contain;border:1px solid rgba(166,207,229,.14);border-radius:9px;background:rgba(3,13,23,.65)}
+.legend-admin-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+.legend-admin-fields label{display:grid;gap:4px;color:#8ba7bc;font-size:8px;font-weight:900;letter-spacing:.08em}
+.legend-admin-fields input,.legend-admin-fields textarea{width:100%;min-width:0;padding:9px;border:1px solid rgba(174,205,235,.18);border-radius:7px;background:#06111e;color:#edf8ff;font:10px Arial}
+.legend-admin-fields textarea{min-height:52px;resize:vertical}
+.legend-admin-fields .wide{grid-column:1/-1}
+.legend-admin-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.legend-admin-actions label{display:flex;align-items:center;gap:6px;color:#a7dced;font-size:8px;font-weight:900}
+.legend-admin-actions input{width:auto}
+@media(max-width:900px){.legends-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.legend-featured{grid-template-columns:1fr;gap:2px;text-align:center;padding:18px}.legend-featured-image{min-height:130px}.legend-featured-image img{height:130px}.legend-featured-copy h3{font-size:34px}.legend-summary,.legend-admin-summary{grid-template-columns:1fr 1fr}.legends-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.legend-admin-card{grid-template-columns:76px minmax(0,1fr);gap:9px;padding:9px}.legend-admin-card>img{width:76px;height:110px}.legend-admin-fields{grid-template-columns:1fr}.legend-admin-fields .wide{grid-column:auto}}
+@media(max-width:390px){.legends-grid{grid-template-columns:1fr}}
 /* MYX RESERVES · roster status workspace */
 .squad-kpi-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 .squad-kpi-reserves{border-color:rgba(19,200,244,.42);background:radial-gradient(ellipse at 100% 0%,rgba(19,200,244,.14),transparent 55%),linear-gradient(145deg,rgba(15,49,69,.98),rgba(6,17,30,.98))}
@@ -658,7 +704,7 @@ button{cursor:pointer}
 <div id="public-app">
   <div class="topbar"><nav class="nav">
     <a class="brand" href="#top"><img src="/assets/mystrix-crest.svg" alt="Escudo Mystrix FC"><span><strong>MYSTRIX FC</strong><small>RAGDOLL SOCCER · CLUB</small></span></a>
-    <div class="navlinks"><a href="#taticas">TÁTICA</a><a href="#partidas">PARTIDAS</a><a href="#performance">PERFORMANCE</a><a href="#trofeus">TROFÉUS</a><a href="#elenco">ELENCO</a><a href="#tryout">SELETIVA</a></div>
+    <div class="navlinks"><a href="#taticas">TÁTICA</a><a href="#partidas">PARTIDAS</a><a href="#performance">PERFORMANCE</a><a href="#trofeus">TROFÉUS</a><a href="#legends">LEGENDS</a><a href="#elenco">ELENCO</a><a href="#tryout">SELETIVA</a></div>
     <div class="navright"><a class="btn ghost" href="/coach">Área do técnico ↗</a><a class="btn" href="#tryout">Enviar ficha <span>↗</span></a></div>
   </nav></div>
 
@@ -725,6 +771,13 @@ button{cursor:pointer}
     </section>
 
 
+    <section class="section" id="legends">
+      <div class="section-head"><div><div class="kicker">MYX / HALL OF FAME</div><h2>MYX Legends.</h2></div><p>Os nomes que construíram a identidade do clube. Carreiras eternizadas em cartas e histórias oficiais.</p></div>
+      <div class="legend-summary" id="legend-summary"><div><b>00</b><span>LENDAS IMORTALIZADAS</span></div><div><b>00</b><span>GOLS NO LEGADO</span></div><div><b>00</b><span>PARTIDAS REGISTRADAS</span></div></div>
+      <div id="public-legends-featured" class="legend-featured"><div class="match-empty">As primeiras lendas do Mystrix serão apresentadas aqui.</div></div>
+      <div class="legends-grid" id="public-legends-grid"><div class="match-empty">O Hall of Fame está esperando seus primeiros nomes.</div></div>
+    </section>
+
     <section class="section" id="competicoes">
       <div class="section-head"><div><div class="kicker">MYX / LEAGUE TABLES</div><h2>Competições & classificação.</h2></div><p>Tabelas calculadas a partir das partidas finalizadas registradas pela comissão técnica.</p></div>
       <div id="public-competition-tables" class="performance-grid"><div class="match-empty">As classificações cadastradas aparecerão aqui.</div></div>
@@ -779,6 +832,7 @@ button{cursor:pointer}
       <button class="coach-tab" data-coach-tab="tactics"><span class="side-icon">⌖</span>Tactics Studio</button>
       <button class="coach-tab" data-coach-tab="reports"><span class="side-icon">▥</span>Reports & Analytics</button>
       <button class="coach-tab" data-coach-tab="trophies"><span class="side-icon">♜</span>Trophy Room</button>
+      <button class="coach-tab" data-coach-tab="legends"><span class="side-icon">✦</span>MYX Legends</button>
       <button class="coach-tab" data-coach-tab="competitions"><span class="side-icon">🏆</span>Competitions & Reports</button>
       <div class="coach-side-label side-label-spaced">ADMINISTRAÇÃO</div>
       <button class="coach-tab" data-coach-tab="applications"><span class="side-icon">＋</span>Recruitment</button>
@@ -946,6 +1000,28 @@ button{cursor:pointer}
         <div class="panel panel-pad"><div class="panel-title"><strong>Conquistas cadastradas</strong><button class="btn ghost small" id="refresh-trophies">Atualizar ↻</button></div><div id="coach-trophy-list" class="coach-trophy-list"><div class="match-empty">Carregando conquistas...</div></div></div>
       </section>
 
+      <section class="coach-view" id="coach-view-legends">
+        <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / HALL OF FAME CONTROL</div><h1>MYX Legends.</h1><p>Imortalize jogadores, preserve as estatísticas do momento e escreva a história de cada lenda.</p></div><span class="live-tag"><i></i> LEGACY ARCHIVE</span></div>
+        <div class="legend-admin-summary" id="coach-legend-summary"><div><small>LENDAS CADASTRADAS</small><strong>00</strong></div><div><small>EM DESTAQUE</small><strong>00</strong></div><div><small>GOLS PRESERVADOS</small><strong>00</strong></div></div>
+        <section class="workspace-panel legend-create-panel">
+          <div class="workspace-panel-head"><div><small>INDUCTION / NEW LEGEND</small><strong>Imortalizar atleta</strong></div><span class="match-state">REGISTRO HISTÓRICO</span></div>
+          <form id="legend-form" class="form-grid">
+            <div class="field-group"><label for="legend-player">Atleta do Mystrix *</label><select id="legend-player" required><option value="">Carregando elenco...</option></select><div class="match-upload-help">Atletas ativos, reservas e inativos podem receber uma homenagem.</div></div>
+            <div class="field-group"><label for="legend-season">Temporada de entrada *</label><input id="legend-season" maxlength="24" required placeholder="Ex.: 2025 ou Temporada 2025"></div>
+            <div class="field-group"><label for="legend-title">Título histórico *</label><input id="legend-title" maxlength="80" required placeholder="Ex.: Capitão lendário"></div>
+            <div class="field-group"><label for="legend-achievements">Conquistas e marcas</label><input id="legend-achievements" maxlength="280" placeholder="Ex.: 41 gols · 2 títulos · 55 partidas"></div>
+            <div class="field-group full"><label for="legend-story">História da lenda</label><textarea id="legend-story" maxlength="700" rows="3" placeholder="Conte o que tornou esse jogador especial para o Mystrix..."></textarea></div>
+            <div class="field-group full"><label class="check-row"><input id="legend-featured" type="checkbox"> Colocar esta lenda em destaque no site</label></div>
+            <div class="field-group full match-form-actions"><span class="match-upload-help">A imagem da skin e as estatísticas atuais serão copiadas para um registro permanente.</span><button class="btn" id="create-legend-button" type="submit">Imortalizar no MYX LEGENDS ✦</button></div>
+          </form>
+          <div class="form-message" id="legend-form-message"></div>
+        </section>
+        <section class="workspace-panel legend-admin-list-panel">
+          <div class="workspace-panel-head"><div><small>PERMANENT ARCHIVE</small><strong>Lendas registradas</strong></div><button class="btn ghost small" id="refresh-legends">Atualizar ↻</button></div>
+          <div class="legend-admin-list" id="coach-legends-list"><div class="match-empty">Carregando o arquivo histórico...</div></div>
+        </section>
+      </section>
+
       <section class="coach-view" id="coach-view-competitions">
         <div class="coach-header workspace-page-header"><div><div class="kicker">MYX / COMPETITION CONTROL</div><h1>Central de Competições.</h1><p>Cadastre campeonatos e acompanhe a classificação calculada pelos resultados lançados.</p></div></div>
         <section class="workspace-panel" style="margin-bottom:18px;padding:20px">
@@ -1049,6 +1125,7 @@ let coachSquad=[];
 let squadView="active";
 let tacticalPlayers=[];
 let coachTrophies=[];
+let coachLegends=[];
 let tacticAnnotations=[];
 let activeDrawingTool="select";
 let activeDrawingColor="#13c8f4";
@@ -1097,6 +1174,7 @@ function renderPublic(){
  renderMatchBoard();
  renderClubAnalytics();
  renderTrophies();
+ renderLegends();
  const competitions=publicState.competitions||[];
  $("public-competition-tables").innerHTML=competitions.length?competitions.map(c=>'<article class="performance-panel"><div class="match-panel-title"><strong>'+esc(c.name)+'</strong><span class="match-state">'+esc(c.season||"TEMPORADA")+'</span></div><table class="competition-table"><thead><tr><th>#</th><th>CLUBE</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>PTS</th></tr></thead><tbody>'+c.standings.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.club)+'</td><td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.draws+'</td><td>'+x.losses+'</td><td>'+(x.gf-x.ga)+'</td><td><b>'+x.points+'</b></td></tr>').join("")+'</tbody></table></article>').join(""):'<div class="match-empty">Nenhuma competição publicada ainda.</div>';
  $("roster-grid").innerHTML=players.length?players.map(p=>'<button type="button" class="player-card" data-player-id="'+Number(p.id)+'" aria-label="Ver perfil de '+esc(p.display_name)+'"><div class="player-card-art"><img class="player-card-skin" src="'+esc(p.skin_url)+'" alt="Skin de '+esc(p.display_name)+'" loading="lazy"><span class="player-card-brand">MYX / PLAYER</span><span class="player-card-number">#'+(p.shirt_number?Number(p.shirt_number):"—")+'</span><span class="player-card-rating">'+(p.ovr?Number(p.ovr):"—")+'<small>OVR</small></span></div><div class="player-card-info"><small class="player-card-kicker">MYSTRIX FC · ATLETA OFICIAL</small><strong class="player-card-name">'+esc(p.display_name)+'</strong><span class="player-card-handle">@'+esc(p.roblox_username)+'</span><div class="player-card-tags"><span>'+esc(p.primary_position)+'</span>'+(p.secondary_position?'<span>'+esc(p.secondary_position)+'</span>':"")+'</div><span class="player-card-open">VER PERFIL DO ATLETA <b>↗</b></span></div></button>').join(""):'<div class="empty-roster">O primeiro capítulo do elenco ainda será escrito.<br>As fichas aprovadas aparecem aqui.</div>';
@@ -1317,6 +1395,14 @@ if(!isCoach){
  $("refresh-matches").addEventListener("click",loadMatches);
  $("trophy-form").addEventListener("submit",createTrophy);
  $("refresh-trophies").addEventListener("click",loadTrophies);
+ $("legend-form").addEventListener("submit",createLegend);
+ $("refresh-legends").addEventListener("click",loadLegends);
+ $("coach-legends-list").addEventListener("click",event=>{
+  const save=event.target.closest("[data-save-legend]");
+  if(save){saveLegend(save);return;}
+  const remove=event.target.closest("[data-delete-legend]");
+  if(remove)removeLegend(remove);
+ });
  $("trophy-season-filter").addEventListener("change",renderTrophies);
  $("trophy-placement-filter").addEventListener("change",renderTrophies);
  bindTacticsStudio();
@@ -1376,6 +1462,7 @@ function showCoachTab(tab){
  if(tab==="tactics"){renderTacticAnnotations();renderTacticsRoster();}
  if(tab==="reports"&&publicState)renderWorkspaceOverview(publicState);
  if(tab==="competitions")loadCompetitionWorkspace();
+ if(tab==="legends")loadLegends();
 }
 async function loadCoachDashboard(){
  try{
@@ -1396,6 +1483,7 @@ async function loadCoachDashboard(){
 }
 async function refreshCoachData(){
  await Promise.all([loadApplications(),loadSquad(),loadTactics(),loadMatches(),loadTrophies()]);
+ await loadLegends();
  $("overview-updated").textContent="ATUALIZADO · "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 }
 async function refreshCoachLight(){
@@ -1520,6 +1608,81 @@ async function removeTrophy(button){
  try{
   await api("/api/coach/trophies/"+Number(button.dataset.deleteTrophy),{method:"DELETE"});
   toast("Troféu removido da galeria.");await loadTrophies();await refreshPublic();
+ }catch(error){toast(error.message);button.disabled=false;}
+}
+function renderLegendPlayerOptions(){
+ const select=$("legend-player");
+ const inducted=new Set(coachLegends.map(item=>Number(item.player_id)).filter(Boolean));
+ const options=coachSquad.filter(player=>!inducted.has(Number(player.id)));
+ select.innerHTML='<option value="">Selecione um atleta do clube</option>'+options.map(player=>{
+  const status=player.status==="reserve"?"RESERVA":player.status==="inactive"?"INATIVO":"ATIVO";
+  return '<option value="'+Number(player.id)+'">'+esc(player.display_name)+' · '+esc(player.primary_position)+' · '+status+'</option>';
+ }).join("");
+ if(!options.length)select.innerHTML='<option value="">Todos os atletas cadastrados já têm homenagem</option>';
+}
+function renderCoachLegends(){
+ const goals=coachLegends.reduce((sum,item)=>sum+Number(item.goals||0),0);
+ const featured=coachLegends.filter(item=>item.featured).length;
+ $("coach-legend-summary").innerHTML='<div><small>LENDAS CADASTRADAS</small><strong>'+String(coachLegends.length).padStart(2,"0")+'</strong></div><div><small>EM DESTAQUE</small><strong>'+String(featured).padStart(2,"0")+'</strong></div><div><small>GOLS PRESERVADOS</small><strong>'+String(goals).padStart(2,"0")+'</strong></div>';
+ $("coach-legends-list").innerHTML=coachLegends.length?coachLegends.map(item=>'<article class="legend-admin-card" data-legend-id="'+Number(item.id)+'"><img src="'+esc(item.image_url)+'" alt=""><div class="legend-admin-fields"><label>TÍTULO HISTÓRICO<input data-legend-title maxlength="80" value="'+esc(item.legacy_title)+'"></label><label>TEMPORADA<input data-legend-season maxlength="24" value="'+esc(item.inducted_season)+'"></label><label class="wide">CONQUISTAS E MARCAS<input data-legend-achievements maxlength="280" value="'+esc(item.achievements||"")+'"></label><label class="wide">HISTÓRIA<textarea data-legend-story maxlength="700">'+esc(item.story||"")+'</textarea></label><div class="legend-admin-actions wide"><label><input data-legend-featured type="checkbox" '+(item.featured?"checked":"")+'> DESTAQUE DO HALL</label><span><button type="button" class="btn small" data-save-legend="'+Number(item.id)+'">Salvar</button> <button type="button" class="btn danger small" data-delete-legend="'+Number(item.id)+'">Remover</button></span></div></div></article>').join(""):'<div class="match-empty">Nenhum jogador foi imortalizado ainda. Escolha um atleta e registre a primeira lenda do Mystrix.</div>';
+ renderLegendPlayerOptions();
+}
+async function loadLegends(){
+ try{
+  coachLegends=await api("/api/coach/legends");
+  renderCoachLegends();
+ }catch(error){
+  $("coach-legends-list").innerHTML='<div class="form-message error show">'+esc(error.message)+'</div>';
+ }
+}
+async function createLegend(event){
+ event.preventDefault();
+ const form=$("legend-form");
+ const button=$("create-legend-button");
+ const message=$("legend-form-message");
+ if(!form.reportValidity())return;
+ button.disabled=true;button.textContent="IMORTALIZANDO...";
+ message.className="form-message";message.textContent="";
+ const payload={
+  player_id:Number($("legend-player").value),
+  inducted_season:$("legend-season").value,
+  legacy_title:$("legend-title").value,
+  achievements:$("legend-achievements").value,
+  story:$("legend-story").value,
+  featured:$("legend-featured").checked
+ };
+ try{
+  const result=await api("/api/coach/legends",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  message.className="form-message success show";message.textContent=result.message;
+  form.reset();
+  await loadLegends();await refreshPublic();
+ }catch(error){message.className="form-message error show";message.textContent=error.message;}
+ finally{button.disabled=false;button.textContent="Imortalizar no MYX LEGENDS ✦";}
+}
+async function saveLegend(button){
+ const card=button.closest("[data-legend-id]");
+ const id=Number(button.dataset.saveLegend);
+ const payload={
+  legacy_title:card.querySelector("[data-legend-title]").value,
+  inducted_season:card.querySelector("[data-legend-season]").value,
+  achievements:card.querySelector("[data-legend-achievements]").value,
+  story:card.querySelector("[data-legend-story]").value,
+  featured:card.querySelector("[data-legend-featured]").checked
+ };
+ button.disabled=true;
+ try{
+  await api("/api/coach/legends/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  toast("Ficha histórica atualizada.");await loadLegends();await refreshPublic();
+ }catch(error){toast(error.message);button.disabled=false;}
+}
+async function removeLegend(button){
+ const card=button.closest("[data-legend-id]");
+ const name=card.querySelector("[data-legend-title]").value;
+ if(!confirm("Remover "+name+" do Hall of Fame? O cadastro original do jogador não será apagado."))return;
+ button.disabled=true;
+ try{
+  await api("/api/coach/legends/"+Number(button.dataset.deleteLegend),{method:"DELETE"});
+  toast("Homenagem removida. O atleta continua no cadastro do clube.");await loadLegends();await refreshPublic();
  }catch(error){toast(error.message);button.disabled=false;}
 }
 async function loadMatches(){
