@@ -519,6 +519,11 @@ button{cursor:pointer}
       <div class="trophy-gallery" id="public-trophy-gallery"><div class="match-empty">A história ainda está sendo escrita. As conquistas oficiais aparecerão aqui.</div></div>
     </section>
 
+
+    <section class="section" id="competicoes">
+      <div class="section-head"><div><div class="kicker">MYX / LEAGUE TABLES</div><h2>Competições & classificação.</h2></div><p>Tabelas calculadas a partir das partidas finalizadas registradas pela comissão técnica.</p></div>
+      <div id="public-competition-tables" class="performance-grid"><div class="match-empty">As classificações cadastradas aparecerão aqui.</div></div>
+    </section>
     <section class="section" id="elenco">
       <div class="section-head"><div><div class="kicker">THE SQUAD</div><h2>Quem veste a camisa.</h2></div><p>O elenco público mostra apenas os atletas aprovados. As cartas enviadas na seletiva continuam privadas e visíveis somente ao técnico.</p></div>
       <div class="roster-grid" id="roster-grid"><div class="empty-roster">O primeiro capítulo do elenco ainda será escrito.</div></div>
@@ -848,6 +853,8 @@ function renderPublic(){
  renderMatchBoard();
  renderClubAnalytics();
  renderTrophies();
+ const competitions=publicState.competitions||[];
+ $("public-competition-tables").innerHTML=competitions.length?competitions.map(c=>'<article class="performance-panel"><div class="match-panel-title"><strong>'+esc(c.name)+'</strong><span class="match-state">'+esc(c.season||"TEMPORADA")+'</span></div><table class="competition-table"><thead><tr><th>#</th><th>CLUBE</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>PTS</th></tr></thead><tbody>'+c.standings.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.club)+'</td><td>'+x.played+'</td><td>'+x.wins+'</td><td>'+x.draws+'</td><td>'+x.losses+'</td><td>'+(x.gf-x.ga)+'</td><td><b>'+x.points+'</b></td></tr>').join("")+'</tbody></table></article>').join(""):'<div class="match-empty">Nenhuma competição publicada ainda.</div>';
  $("roster-grid").innerHTML=players.length?players.map(p=>'<button type="button" class="player-card" data-player-id="'+Number(p.id)+'" aria-label="Ver perfil de '+esc(p.display_name)+'"><div class="player-card-art"><img class="player-card-skin" src="'+esc(p.skin_url)+'" alt="Skin de '+esc(p.display_name)+'" loading="lazy"><span class="player-card-brand">MYX / PLAYER</span><span class="player-card-number">#'+(p.shirt_number?Number(p.shirt_number):"—")+'</span><span class="player-card-rating">'+(p.ovr?Number(p.ovr):"—")+'<small>OVR</small></span></div><div class="player-card-info"><small class="player-card-kicker">MYSTRIX FC · ATLETA OFICIAL</small><strong class="player-card-name">'+esc(p.display_name)+'</strong><span class="player-card-handle">@'+esc(p.roblox_username)+'</span><div class="player-card-tags"><span>'+esc(p.primary_position)+'</span>'+(p.secondary_position?'<span>'+esc(p.secondary_position)+'</span>':"")+'</div><span class="player-card-open">VER PERFIL DO ATLETA <b>↗</b></span></div></button>').join(""):'<div class="empty-roster">O primeiro capítulo do elenco ainda será escrito.<br>As fichas aprovadas aparecem aqui.</div>';
 }
 function openPlayerProfile(playerId){
@@ -1015,7 +1022,7 @@ async function loadCompetitionWorkspace(){
   const playerOptions='<option value="">Selecione um atleta</option>'+players.map(p=>'<option value="'+p.id+'">'+esc(p.display_name)+'</option>').join("");
   $("detail-event-player").innerHTML='<option value="">Sem atleta</option>'+playerOptions.replace('<option value="">Selecione um atleta</option>',"");
   $("lineup-player").innerHTML=playerOptions;$("history-player-select").innerHTML=playerOptions;
-  $("strategy-list").innerHTML=strategies.length?strategies.map(s=>'<div class="match-row"><div><strong>'+esc(s.name)+'</strong><small>'+esc(s.formation)+' · '+new Date(s.updated_at).toLocaleDateString("pt-BR")+'</small></div><button class="text-action" data-delete-strategy="'+s.id+'">Excluir</button></div>').join(""):'<div class="match-empty">Nenhuma estratégia salva.</div>';
+  $("strategy-list").innerHTML=strategies.length?strategies.map(s=>'<div class="match-row"><div><strong>'+esc(s.name)+'</strong><small>'+esc(s.formation)+' · '+new Date(s.updated_at).toLocaleDateString("pt-BR")+'</small></div><span><button class="text-action" data-apply-strategy="'+s.id+'">Aplicar</button> <button class="text-action" data-delete-strategy="'+s.id+'">Excluir</button></span></div>').join(""):'<div class="match-empty">Nenhuma estratégia salva.</div>';
  }catch(e){toast(e.message);}
 }
 async function loadMatchDetailEditor(){
@@ -1043,7 +1050,7 @@ function bindCompetitionWorkspace(){
  $("save-strategy").addEventListener("click",saveCurrentStrategy);
  $("history-player-select").addEventListener("change",async()=>{const id=$("history-player-select").value;if(!id){$("player-history-results").innerHTML="";return;}try{const d=await api("/api/coach/players/"+id+"/history");const rows=[...d.events.map(e=>({label:e.event_type,match:e.opponent_name,date:e.match_date,extra:(e.minute??"—")+" min"})),...d.matches.map(m=>({label:"Escalação · "+(m.position||"sem posição"),match:m.opponent_name,date:m.match_date,extra:m.starter?"Titular":"Reserva"}))];$("player-history-results").innerHTML=rows.length?rows.map(x=>'<div class="match-row"><div><strong>'+esc(x.label)+'</strong><small>'+esc(x.match)+' · '+esc(x.date||"Sem data")+'</small></div><span>'+esc(x.extra)+'</span></div>').join(""):'<div class="match-empty">Sem histórico registrado para este atleta.</div>';}catch(e){toast(e.message);}});
  $("coach-competition-list").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-competition]");if(!b)return;if(!confirm("Excluir esta competição? Os resultados das partidas não serão apagados."))return;try{await api("/api/coach/competitions/"+b.dataset.deleteCompetition,{method:"DELETE"});await loadCompetitionWorkspace();}catch(x){toast(x.message);}});
- $("strategy-list").addEventListener("click",async e=>{const b=e.target.closest("[data-delete-strategy]");if(!b)return;try{await api("/api/coach/strategies/"+b.dataset.deleteStrategy,{method:"DELETE"});await loadCompetitionWorkspace();}catch(x){toast(x.message);}});
+ $("strategy-list").addEventListener("click",async e=>{const del=e.target.closest("[data-delete-strategy]");if(del){try{await api("/api/coach/strategies/"+del.dataset.deleteStrategy,{method:"DELETE"});await loadCompetitionWorkspace();}catch(x){toast(x.message);}return;}const apply=e.target.closest("[data-apply-strategy]");if(!apply)return;try{const items=await api("/api/coach/strategies");const strategy=items.find(s=>String(s.id)===apply.dataset.applyStrategy);if(!strategy)throw new Error("Estratégia não encontrada.");const current=await api("/api/coach/tactics");const byId=new Map(strategy.positions.map(p=>[Number(p.id),p]));tacticalPlayers=current.players.map(p=>({...p,...(byId.get(Number(p.id))||{})}));tacticAnnotations=strategy.annotations||[];$("formation-select").value=strategy.formation;renderField("coach-field",tacticalPlayers,true);renderTacticAnnotations();renderTacticsRoster();toast("Estratégia aplicada. Clique em Save Board para publicar.");}catch(x){toast(x.message);}});
  $("detail-event-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-event]");if(!b)return;detailEvents.splice(Number(b.dataset.removeEvent),1);renderMatchDetailEditor();});
  $("detail-lineup-list").addEventListener("click",e=>{const b=e.target.closest("[data-remove-lineup]");if(!b)return;detailLineups.splice(Number(b.dataset.removeLineup),1);renderMatchDetailEditor();});
 }
