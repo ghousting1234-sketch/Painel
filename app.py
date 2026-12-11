@@ -1349,14 +1349,19 @@ async def player_skin(request: web.Request) -> web.Response:
         raise web.HTTPBadRequest(text="Atleta inválido.")
     with database() as conn:
         row = conn.execute(
-            "SELECT skin_data,skin_mime FROM players WHERE id=? AND status='active'",
+            "SELECT skin_data,skin_mime,status FROM players WHERE id=?",
             (player_id,),
         ).fetchone()
     if not row:
         raise web.HTTPNotFound()
+    # Perfis fora do elenco continuam visíveis no gerenciador privado do técnico,
+    # mas suas imagens não ficam públicas.
+    if row["status"] != "active":
+        await require_coach(request)
+    cache_control = "public, max-age=120" if row["status"] == "active" else "private, no-store"
     return web.Response(
         body=bytes(row["skin_data"]), content_type=row["skin_mime"],
-        headers={"Cache-Control": "public, max-age=120", "X-Content-Type-Options": "nosniff"},
+        headers={"Cache-Control": cache_control, "X-Content-Type-Options": "nosniff"},
     )
 
 
