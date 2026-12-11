@@ -1203,7 +1203,7 @@ function trophyArt(trophy){
 }
 function trophySeasonKey(trophy){
  const season=String(trophy.season||"").trim();
- const year=season.match(/(?:19|20)\\d{2}/);
+ const year=season.match(/(?:19|20)[0-9]{2}/);
  return year?Number(year[0]):0;
 }
 function trophyCardMarkup(trophy){
