@@ -150,6 +150,55 @@ class MystrixFlowTests(unittest.IsolatedAsyncioTestCase):
         repeated = await self.client.post("/api/applications", data=duplicate)
         self.assertEqual(repeated.status, 409)
 
+    async def test_public_player_career_shows_registered_matches_and_hides_private_notes(self):
+        now = myx.utc_now()
+        with myx.database() as conn:
+            player_cursor = conn.execute(
+                """INSERT INTO players
+                   (display_name,roblox_username,primary_position,skin_data,skin_mime,joined_at)
+                   VALUES(?,?,?,?,?,?)""",
+                ("Career Player", "career_player_ci", "Atacante", PNG, "image/png", now),
+            )
+            player_id = int(player_cursor.lastrowid)
+            match_cursor = conn.execute(
+                """INSERT INTO matches
+                   (opponent_name,status,score_for,score_against,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?)""",
+                ("Nexus United", "completed", 2, 1, now, now),
+            )
+            match_id = int(match_cursor.lastrowid)
+            conn.execute(
+                """INSERT INTO match_lineups
+                   (match_id,team,player_id,player_name,position,starter)
+                   VALUES(?,?,?,?,?,?)""",
+                (match_id, "mystrix", player_id, "", "Atacante", 1),
+            )
+            conn.executemany(
+                """INSERT INTO match_events
+                   (match_id,player_id,event_type,minute,description,created_at)
+                   VALUES(?,?,?,?,?,?)""",
+                [
+                    (match_id, player_id, "goal", 73, "Finalização", now),
+                    (match_id, player_id, "note", 88, "Anotação interna do técnico", now),
+                ],
+            )
+
+        response = await self.client.get(f"/api/players/{player_id}/career")
+        self.assertEqual(response.status, 200, await response.text())
+        career = await response.json()
+        self.assertEqual(career["recorded_appearances"], 1)
+        self.assertEqual(len(career["appearances"]), 1)
+        self.assertEqual(career["appearances"][0]["opponent_name"], "Nexus United")
+        self.assertEqual(career["appearances"][0]["score_for"], 2)
+        self.assertEqual(len(career["events"]), 1)
+        self.assertEqual(career["events"][0]["event_type"], "goal")
+        self.assertNotIn("Anotação interna do técnico", str(career))
+
+        with myx.database() as conn:
+            conn.execute("UPDATE players SET status='inactive' WHERE id=?", (player_id,))
+        hidden_profile = await self.client.get(f"/api/players/{player_id}/career")
+        self.assertEqual(hidden_profile.status, 404)
+
     async def test_tactical_board_is_coach_only_and_publicly_synced(self):
         denied = await self.client.post(
             "/api/coach/tactics",
