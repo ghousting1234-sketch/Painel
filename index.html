@@ -449,6 +449,60 @@ button{cursor:pointer}
 @media(max-width:950px){.coach-layout{grid-template-columns:190px minmax(0,1fr)}.workspace-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.workspace-dashboard-grid{grid-template-columns:1fr}.workspace-pitch-panel{grid-row:auto}.tactic-field-wrap .field{min-height:390px}}
 @media(max-width:720px){.coach-layout{width:calc(100% - 16px);display:block;margin:8px auto}.coach-side{position:static;min-height:0;display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:4px;margin-bottom:9px;padding:7px}.workspace-brand{flex:none;padding:0 7px 0 2px;margin:0;border:0}.workspace-brand img{width:29px;height:32px}.workspace-brand strong{font-size:14px}.workspace-brand small,.coach-side-label,.workspace-side-foot{display:none}.coach-tab{white-space:nowrap;flex:none;width:auto;padding:10px 9px;font-size:8px}.coach-tab .side-icon{display:none}.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{min-height:100px}.workspace-kpis .metric b{font-size:31px}.coach-header{align-items:flex-start}.coach-header h1{font-size:32px}.workspace-panel{padding:11px}.dashboard-field-wrap .field{min-height:270px}.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:block}.tactic-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tactic-field-wrap .field{min-height:290px}.tactic-tools-title small{max-width:none}.tactic-timeline-panel{grid-template-columns:1fr}.reports-grid{grid-template-columns:1fr}.reports-wide{grid-column:auto}.reports-player-row{min-width:490px}.reports-player-table{overflow:auto}.coach-header .live-tag{flex:none}}
 @media(max-width:390px){.workspace-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-kpis .metric{padding:10px}.tactic-tool{min-height:53px}.tactic-tool span{font-size:6px}.tactics-topbar{gap:4px}.tactics-mode,.tactics-toolbar-action{padding:7px 8px;font-size:7px}}
+
+/* MYX TACTICS STUDIO · visual upgrade stage 01 */
+.tactics-studio-grid{grid-template-columns:230px minmax(0,1fr) 220px;gap:13px}
+.tactic-left-panel,.tactic-tools-panel,.tactic-canvas-column{border-color:rgba(75,190,230,.19);border-radius:15px;background:linear-gradient(155deg,rgba(12,29,47,.98),rgba(5,14,25,.98));box-shadow:0 18px 42px rgba(0,0,0,.22)}
+.tactic-left-panel,.tactic-tools-panel{padding:16px}
+.tactic-canvas-column{padding:15px}
+.tactic-team-switch button{font-size:9px;padding:10px 7px;border-radius:8px}
+.tactic-team-switch button.active{background:linear-gradient(110deg,#16c5e9,#2788ef);box-shadow:0 7px 18px rgba(19,200,244,.15)}
+.tactic-control-heading{font-size:9px;margin-top:17px}
+.tactic-field-label,.tactic-line-width label{font-size:9px}
+.tactic-left-panel select,.tactic-line-width select{font-size:11px;padding:11px;border-radius:9px}
+.formation-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+.formation-shortcuts button{min-width:0;padding:8px 2px;border:1px solid rgba(157,183,208,.15);border-radius:7px;background:#071321;color:#8ea6b9;font-size:8px;font-weight:900}
+.formation-shortcuts button.active{color:#071321;background:linear-gradient(110deg,#27d8f4,#78eaff);border-color:#8cecff;box-shadow:0 0 16px rgba(19,200,244,.12)}
+.tactic-live-check{font-size:10px;line-height:1.4}
+.tactic-roster-list{max-height:390px;gap:7px;padding:2px}
+.tactic-roster-chip{min-height:50px;gap:9px;padding:7px 9px;border-radius:9px;border-color:rgba(157,183,208,.12);background:linear-gradient(110deg,rgba(18,39,60,.9),rgba(8,19,32,.95));transition:border-color .18s,transform .18s}
+.tactic-roster-chip:hover{border-color:rgba(19,200,244,.45);transform:translateX(2px)}
+.tactic-roster-chip img{width:34px;height:34px;border:1px solid rgba(19,200,244,.45);box-shadow:0 0 12px rgba(19,200,244,.1)}
+.tactic-roster-name{display:block;min-width:0;flex:1;color:#e8f5fc;font-size:10px;font-weight:800;line-height:1.2}
+.tactic-roster-name small{display:block;margin-top:4px;color:#7292aa;font-size:8px;font-weight:700;letter-spacing:.07em}
+.tactic-roster-chip b{font-size:14px}
+.tactic-panel-hint{margin:9px 2px 0;color:#6f8ca1;font-size:9px;line-height:1.6}
+.tactic-canvas-topline,.tactic-canvas-footer{font-size:9px}
+.tactic-canvas-topline{align-items:center;min-height:27px}
+.tactic-canvas-topline>span:first-child{color:#d5e9f4}
+.tactic-canvas-topline b{color:#24c9ec}
+.tactic-pitch-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.tactic-pitch-meta>div{min-width:0;padding:10px 12px;border:1px solid rgba(107,191,225,.15);border-radius:10px;background:linear-gradient(130deg,rgba(20,49,73,.78),rgba(7,20,34,.82))}
+.tactic-pitch-meta span{display:block;color:#7896ad;font-size:8px;font-weight:900;letter-spacing:.12em}
+.tactic-pitch-meta strong{display:block;margin-top:5px;color:#e9f8ff;font:800 18px/1 "Barlow Condensed";letter-spacing:.04em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tactic-field-wrap{margin-top:12px;padding:10px;border:1px solid rgba(19,200,244,.17);border-radius:13px;background:radial-gradient(ellipse at 50% 0%,rgba(19,200,244,.08),transparent 45%),#050e18;box-shadow:inset 0 0 35px rgba(0,0,0,.28)}
+.tactic-field-wrap .field{min-height:510px;aspect-ratio:auto;border:1px solid rgba(195,239,236,.72);border-radius:9px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 8.33%,transparent 8.33%,transparent 16.66%),linear-gradient(180deg,#0b5747,#0b493d 52%,#0b5747);box-shadow:0 0 30px rgba(12,177,150,.08),inset 0 0 45px rgba(0,0,0,.15);transition:transform .25s,box-shadow .25s}
+.tactic-field-wrap .field:before{border-color:rgba(230,255,248,.75);background:linear-gradient(90deg,transparent 49.85%,rgba(230,255,248,.08) 50%,transparent 50.15%)}
+.tactic-field-wrap .field:after{background:rgba(230,255,248,.7)}
+.tactic-field-wrap .field-center{border-color:rgba(230,255,248,.7)}
+.tactic-field-wrap .field-box-top,.tactic-field-wrap .field-box-bottom,.tactic-field-wrap .field-small-top,.tactic-field-wrap .field-small-bottom{border-color:rgba(230,255,248,.7)}
+.tactic-field-wrap .field-player{width:78px;gap:4px}
+.tactic-field-wrap .field-player .avatar{width:48px;height:48px;border:2px solid #8cecff;background-color:#0a2638;box-shadow:0 0 0 3px rgba(3,15,27,.65),0 0 18px rgba(19,200,244,.2),0 7px 18px rgba(0,0,0,.48)}
+.tactic-field-wrap .field-player .number{right:-5px;bottom:-3px;min-width:18px;padding:2px 5px;font-size:9px}
+.tactic-field-wrap .field-player .name{max-width:90px;padding:3px 7px;border:1px solid rgba(180,226,248,.22);border-radius:5px;background:rgba(3,13,23,.86);font-size:9px}
+.tactic-field-wrap .field-player .rating{padding:2px 5px;border-radius:4px;background:rgba(4,19,31,.78);font-size:9px}
+.tactic-tool{min-height:70px;border-radius:10px;background:linear-gradient(145deg,#10243a,#071321)}
+.tactic-tool span{font-size:8px}
+.tactic-tool.active,.tactic-tool:hover{background:linear-gradient(140deg,#0c9eb5,#166a92);border-color:#36d8f2;box-shadow:0 7px 20px rgba(19,200,244,.13)}
+.tactic-tools-title strong{font-size:22px}
+.tactic-tools-title small{font-size:10px}
+.tactic-tools-note{font-size:9px;line-height:1.7}
+.tactic-palette{gap:10px}
+.tactic-palette button{width:25px;height:25px}
+.clear-drawings{margin-top:17px}
+@media(max-width:1180px){.tactics-studio-grid{grid-template-columns:205px minmax(0,1fr)}.tactic-tools-panel{grid-template-columns:190px 1fr 160px}}
+@media(max-width:950px){.tactics-studio-grid{grid-template-columns:1fr}.tactic-left-panel{order:2}.tactic-canvas-column{order:1}.tactic-tools-panel{order:3;grid-column:auto;display:grid;grid-template-columns:190px 1fr;gap:13px}.tactic-field-wrap .field{min-height:420px}.tactic-roster-list{max-height:260px}}
+@media(max-width:600px){.tactic-canvas-column{padding:10px}.tactic-pitch-meta>div{padding:8px}.tactic-pitch-meta span{font-size:7px}.tactic-pitch-meta strong{font-size:15px}.tactic-field-wrap{padding:6px}.tactic-field-wrap .field{min-height:360px}.tactic-field-wrap .field-player{width:62px}.tactic-field-wrap .field-player .avatar{width:39px;height:39px}.tactic-field-wrap .field-player .name{max-width:68px;font-size:8px;padding:2px 4px}.tactic-field-wrap .field-player .rating{font-size:8px}.tactic-tools-panel{grid-template-columns:1fr}.formation-shortcuts{gap:4px}.formation-shortcuts button{font-size:7px}}
 .competition-table{width:100%;border-collapse:collapse;font-size:12px}.competition-table th,.competition-table td{padding:9px 8px;border-bottom:1px solid rgba(150,180,205,.12);text-align:left}.competition-table th{color:#7f9bad;font-size:9px;letter-spacing:.1em}.competition-card{padding:18px}.competition-card h3{margin:0 0 4px}.competition-card small{color:#88a0b3}
 </style>
 </head>
@@ -640,19 +694,31 @@ button{cursor:pointer}
             <div class="tactic-color-row"><input type="color" id="team-color" value="#12c8f2"><span id="team-color-label">MYX CYAN</span></div>
             <div class="tactic-control-heading"><span>FORMATION</span><span>⌘</span></div>
             <select id="formation-select"><option>4-3-3</option><option>4-4-2</option><option>3-5-2</option><option>4-2-3-1</option></select>
-            <label class="tactic-live-check"><input type="checkbox" id="tactics-live"> Publish as live tactic</label>
+            <div class="formation-shortcuts" aria-label="Atalhos de formação">
+              <button type="button" data-formation-preset="4-3-3" class="active">4-3-3</button>
+              <button type="button" data-formation-preset="4-4-2">4-4-2</button>
+              <button type="button" data-formation-preset="3-5-2">3-5-2</button>
+              <button type="button" data-formation-preset="4-2-3-1">4-2-3-1</button>
+            </div>
+            <label class="tactic-live-check"><input type="checkbox" id="tactics-live"> Publicar tática ao vivo</label>
             <div class="tactic-control-heading"><span>MYX SQUAD</span><span id="tactic-roster-count">00</span></div>
             <div class="tactic-roster-list" id="tactics-roster-list"><div class="match-empty">Aprove atletas para montar o campo.</div></div>
-            <button class="btn ghost small tactic-reset" id="reset-tactics">Reorganizar formação</button>
+            <button class="btn ghost small tactic-reset" id="reset-tactics">✦ Auto posicionar atletas</button>
+            <p class="tactic-panel-hint">O reposicionamento usa a formação selecionada. Suas alterações só vão ao público depois de salvar o quadro.</p>
           </aside>
           <div class="tactic-canvas-column">
-            <div class="tactic-canvas-topline"><span>MYSTRIX FC <b>VS</b> OPPONENT PLAN</span><span id="tactics-last-update">SEM ALTERAÇÕES RECENTES</span></div>
+            <div class="tactic-canvas-topline"><span>MYSTRIX FC <b>·</b> CENTRAL TÁTICA</span><span id="tactics-last-update">SEM ALTERAÇÕES RECENTES</span></div>
+            <div class="tactic-pitch-meta">
+              <div><span>ATLETAS NO QUADRO</span><strong id="tactic-pitch-count">00</strong></div>
+              <div><span>FORMAÇÃO ATUAL</span><strong id="tactic-pitch-formation">4-3-3</strong></div>
+              <div><span>IDENTIDADE</span><strong>MYX CONTROL</strong></div>
+            </div>
             <div class="field-wrap tactic-field-wrap" id="tactic-field-wrap"><div class="field" id="coach-field"><div class="field-line field-center"></div><div class="field-line field-box-top"></div><div class="field-line field-box-bottom"></div><div class="field-line field-small-top"></div><div class="field-line field-small-bottom"></div><div class="field-spot"></div><div class="field-empty" id="coach-field-empty">Aprove atletas para montar o time.</div><div class="tactic-ball-marker" id="tactic-ball-marker"></div><svg id="tactics-drawing-layer" class="tactics-drawing-layer" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-label="Camada de desenhos táticos"></svg></div></div>
             <div class="tactic-timeline-panel hidden" id="tactic-timeline-panel"><div><strong>TACTICAL TIMELINE</strong><span id="timeline-status">Board atual · 00:00</span></div><input id="timeline-slider" type="range" min="0" max="0" value="0"><button class="btn ghost small" type="button" id="add-timeline-frame">＋ Add keyframe</button></div>
             <div class="tactic-canvas-footer"><span>DRAG PLAYERS · SELECT A TOOL TO DRAW</span><span id="tactic-drawing-count">0 MARKINGS</span></div>
           </div>
           <aside class="tactic-tools-panel">
-            <div class="tactic-tools-title"><strong>Tools</strong><small>Same toolkit for the tactical board.</small></div>
+            <div class="tactic-tools-title"><strong>Ferramentas táticas</strong><small>Desenhe movimentos, marque zonas e organize as jogadas do Mystrix.</small></div>
             <div class="tactic-tool-grid">
               <button class="tactic-tool active" type="button" data-drawing-tool="select"><b>↖</b><span>Select</span></button>
               <button class="tactic-tool" type="button" data-drawing-tool="arrow"><b>➜</b><span>Arrow</span></button>
@@ -997,7 +1063,12 @@ if(!isCoach){
  document.querySelectorAll("[data-go-tab]").forEach(button=>button.addEventListener("click",()=>showCoachTab(button.dataset.goTab)));
  $("refresh-applications").addEventListener("click",loadApplications);
  $("save-tactics").addEventListener("click",saveTactics);
- $("formation-select").addEventListener("change",()=>toast("Formação alterada. Ajuste os atletas e publique."));
+ $("formation-select").addEventListener("change",()=>{
+  const formation=$("formation-select").value;
+  document.querySelectorAll("[data-formation-preset]").forEach(item=>item.classList.toggle("active",item.dataset.formationPreset===formation));
+  if($("tactic-pitch-formation"))$("tactic-pitch-formation").textContent=formation;
+  toast("Esquema alterado. Use Auto posicionar para reorganizar os atletas.");
+ });
  $("reset-tactics").addEventListener("click",resetTactics);
  $("match-form").addEventListener("submit",createMatch);
  $("match-status").addEventListener("change",toggleCreateMatchScores);
@@ -1292,7 +1363,10 @@ function renderTacticsRoster(){
  const list=$("tactics-roster-list");
  if(!list)return;
  $("tactic-roster-count").textContent=String(tacticalPlayers.length).padStart(2,"0");
- list.innerHTML=tacticalPlayers.length?tacticalPlayers.map(player=>'<div class="tactic-roster-chip" data-tactic-player="'+Number(player.id)+'"><img src="'+esc(player.skin_url)+'" alt=""><span>'+esc(player.display_name)+'</span><b>#'+(player.shirt_number||"—")+'</b></div>').join(""):'<div class="match-empty">Aprove atletas para montar o campo.</div>';
+ if($("tactic-pitch-count"))$("tactic-pitch-count").textContent=String(tacticalPlayers.length).padStart(2,"0");
+ if($("tactic-pitch-formation"))$("tactic-pitch-formation").textContent=$("formation-select").value;
+ const roleLabels={"Goleiro":"GK","Defensor":"DEF","Meio-campo":"MID","Atacante":"ATT"};
+ list.innerHTML=tacticalPlayers.length?tacticalPlayers.map(player=>'<div class="tactic-roster-chip" data-tactic-player="'+Number(player.id)+'"><img src="'+esc(player.skin_url)+'" alt=""><span class="tactic-roster-name">'+esc(player.display_name)+'<small>'+esc(roleLabels[player.primary_position]||"PLAYER")+' · OVR '+(player.ovr||"—")+'</small></span><b>#'+(player.shirt_number||"—")+'</b></div>').join(""):'<div class="match-empty">Aprove atletas para montar o campo.</div>';
  list.querySelectorAll("[data-tactic-player]").forEach(chip=>chip.addEventListener("click",()=>{
   const token=$("coach-field").querySelector('[data-player-id="'+Number(chip.dataset.tacticPlayer)+'"]');
   if(token){token.scrollIntoView({block:"nearest",behavior:"smooth"});token.classList.add("tactic-player-focus");setTimeout(()=>token.classList.remove("tactic-player-focus"),1100);}
@@ -1341,6 +1415,12 @@ function selectDrawingTool(tool){
  if(layer)layer.classList.toggle("drawing-enabled",tool!=="select");
 }
 function bindTacticsStudio(){
+ document.querySelectorAll("[data-formation-preset]").forEach(button=>button.addEventListener("click",()=>{
+  const formation=button.dataset.formationPreset;
+  $("formation-select").value=formation;
+  document.querySelectorAll("[data-formation-preset]").forEach(item=>item.classList.toggle("active",item===button));
+  resetTactics();
+ }));
  document.querySelectorAll("[data-drawing-tool]").forEach(button=>button.addEventListener("click",()=>selectDrawingTool(button.dataset.drawingTool)));
  document.querySelectorAll("[data-mark-color]").forEach(button=>button.addEventListener("click",()=>{
   activeDrawingColor=button.dataset.markColor;
@@ -1463,13 +1543,31 @@ async function saveTactics(){
  finally{button.disabled=false;button.textContent="Save Board ↗";}
 }
 function resetTactics(){
- const groups={"Goleiro":[[50,91]],"Defensor":[[20,73],[40,73],[60,73],[80,73]],"Meio-campo":[[25,51],[50,51],[75,51],[38,43],[62,43]],"Atacante":[[25,25],[50,21],[75,25],[39,29],[61,29]]};
+ const plans={
+  "4-3-3":{"Goleiro":[[50,91]],"Defensor":[[17,77],[39,80],[61,80],[83,77]],"Meio-campo":[[27,57],[50,62],[73,57]],"Atacante":[[20,28],[50,21],[80,28]]},
+  "4-4-2":{"Goleiro":[[50,91]],"Defensor":[[17,77],[39,80],[61,80],[83,77]],"Meio-campo":[[17,53],[39,58],[61,58],[83,53]],"Atacante":[[37,27],[63,27]]},
+  "3-5-2":{"Goleiro":[[50,91]],"Defensor":[[29,78],[50,82],[71,78]],"Meio-campo":[[14,53],[32,61],[50,49],[68,61],[86,53]],"Atacante":[[38,27],[62,27]]},
+  "4-2-3-1":{"Goleiro":[[50,91]],"Defensor":[[17,77],[39,80],[61,80],[83,77]],"Meio-campo":[[34,65],[66,65],[22,43],[50,47],[78,43]],"Atacante":[[50,23]]}
+ };
+ const plan=plans[$("formation-select").value]||plans["4-3-3"];
  const counts={};
- tacticalPlayers.forEach(p=>{const role=p.primary_position;const list=groups[role]||groups["Meio-campo"];const index=counts[role]||0;const point=list[index%list.length];p.x=point[0];p.y=point[1];counts[role]=index+1;});
+ tacticalPlayers.forEach(player=>{
+  const role=player.primary_position;
+  const slots=plan[role]||plan["Meio-campo"];
+  const index=counts[role]||0;
+  let point=slots[index];
+  if(!point){
+   const overflow=index-slots.length+1;
+   point=[Math.max(10,Math.min(90,10+(overflow*13)%80)),role==="Goleiro"?96:Math.max(12,Math.min(88,(slots[slots.length-1]?.[1]||50)+((overflow%3)-1)*7))];
+  }
+  player.x=point[0];player.y=point[1];counts[role]=index+1;
+ });
  renderField("coach-field",tacticalPlayers,true);
  renderTacticAnnotations();
  renderTacticsRoster();
- toast("Formação reorganizada. Salve o board para publicar.");
+ $("tactics-save-status").className="live-tag off";
+ $("tactics-save-status").innerHTML="<i></i> ALTERAÇÕES PENDENTES";
+ toast("Atletas organizados no esquema "+$("formation-select").value+". Salve para publicar.");
 }
 </script>
 </body>
