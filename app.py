@@ -175,6 +175,46 @@ def initialize_database() -> None:
 
             CREATE INDEX IF NOT EXISTS idx_trophies_season
                 ON trophies(season, created_at);
+
+            CREATE TABLE IF NOT EXISTS competitions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                season TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'active',
+                created_at TEXT NOT NULL,
+                UNIQUE(name, season)
+            );
+            CREATE TABLE IF NOT EXISTS match_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                match_id INTEGER NOT NULL,
+                player_id INTEGER,
+                event_type TEXT NOT NULL,
+                minute INTEGER,
+                description TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE,
+                FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE SET NULL
+            );
+            CREATE TABLE IF NOT EXISTS match_lineups (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                match_id INTEGER NOT NULL,
+                team TEXT NOT NULL,
+                player_id INTEGER,
+                player_name TEXT NOT NULL DEFAULT '',
+                position TEXT NOT NULL DEFAULT '',
+                starter INTEGER NOT NULL DEFAULT 1,
+                FOREIGN KEY(match_id) REFERENCES matches(id) ON DELETE CASCADE,
+                FOREIGN KEY(player_id) REFERENCES players(id) ON DELETE SET NULL
+            );
+            CREATE TABLE IF NOT EXISTS tactic_strategies (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                formation TEXT NOT NULL,
+                positions_json TEXT NOT NULL DEFAULT '[]',
+                annotations_json TEXT NOT NULL DEFAULT '[]',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
             """
         )
         tactic_columns = {
@@ -1132,6 +1172,158 @@ async def coach_tactics(request: web.Request) -> web.Response:
     })
 
 
+
+async def coach_competitions(request: web.Request) -> web.Response:
+    await require_coach(request)
+    with database() as conn:
+        rows = conn.execute("SELECT * FROM competitions ORDER BY season DESC,name COLLATE NOCASE").fetchall()
+        matches = conn.execute("SELECT * FROM matches WHERE status='completed'").fetchall()
+    result = []
+    for comp in rows:
+        table = {}
+        for match in matches:
+            if (match["competition"] or "").casefold() != comp["name"].casefold():
+                continue
+            home = table.setdefault("Mystrix FC", {"club":"Mystrix FC","played":0,"wins":0,"draws":0,"losses":0,"gf":0,"ga":0,"points":0})
+            away_name = match["opponent_name"]
+            away = table.setdefault(away_name, {"club":away_name,"played":0,"wins":0,"draws":0,"losses":0,"gf":0,"ga":0,"points":0})
+            sf, sa = int(match["score_for"] or 0), int(match["score_against"] or 0)
+            for team, gf, ga in ((home,sf,sa),(away,sa,sf)):
+                team["played"] += 1; team["gf"] += gf; team["ga"] += ga
+                if gf > ga: team["wins"] += 1; team["points"] += 3
+                elif gf == ga: team["draws"] += 1; team["points"] += 1
+                else: team["losses"] += 1
+        standings = sorted(table.values(), key=lambda x:(-x["points"],-(x["gf"]-x["ga"]),-x["gf"],x["club"].casefold()))
+        result.append({**dict(comp),"standings":standings})
+    return json_response(result)
+
+
+async def create_competition(request: web.Request) -> web.Response:
+    await require_coach(request); check_origin(request)
+    data = await read_json(request)
+    name = safe_text(data.get("name"), 80, "nome da competição", True)
+    season = safe_text(data.get("season"), 24, "temporada")
+    now = utc_now()
+    with database() as conn:
+        try:
+            cur = conn.execute("INSERT INTO competitions(name,season,status,created_at) VALUES(?,?, 'active',?)",(name,season,now))
+        except sqlite3.IntegrityError:
+            raise web.HTTPConflict(text="Essa competição já está cadastrada nesta temporada.")
+        item_id = int(cur.lastrowid)
+    return json_response({"id":item_id,"name":name,"season":season}, status=201)
+
+
+async def delete_competition(request: web.Request) -> web.Response:
+    await require_coach(request); check_origin(request)
+    item_id = int(request.match_info["competition_id"])
+    with database() as conn:
+        row = conn.execute("SELECT name FROM competitions WHERE id=?",(item_id,)).fetchone()
+        if not row: raise web.HTTPNotFound(text="Competição não encontrada.")
+        conn.execute("DELETE FROM competitions WHERE id=?",(item_id,))
+    return json_response({"deleted":True})
+
+
+async def coach_match_details(request: web.Request) -> web.Response:
+    await require_coach(request)
+    match_id = int(request.match_info["match_id"])
+    with database() as conn:
+        match = conn.execute("SELECT * FROM matches WHERE id=?",(match_id,)).fetchone()
+        if not match: raise web.HTTPNotFound(text="Partida não encontrada.")
+        events = conn.execute("""SELECT e.*,p.display_name FROM match_events e
+            LEFT JOIN players p ON p.id=e.player_id WHERE e.match_id=? ORDER BY COALESCE(e.minute,999),e.id""",(match_id,)).fetchall()
+        lineup = conn.execute("""SELECT l.*,p.display_name AS current_name FROM match_lineups l
+            LEFT JOIN players p ON p.id=l.player_id WHERE l.match_id=? ORDER BY l.team,l.starter DESC,l.id""",(match_id,)).fetchall()
+    return json_response({"match":serialize_match(match),"events":[dict(x) for x in events],"lineups":[dict(x) for x in lineup]})
+
+
+async def save_match_details(request: web.Request) -> web.Response:
+    await require_coach(request); check_origin(request)
+    match_id = int(request.match_info["match_id"]); data = await read_json(request)
+    events = data.get("events",[]); lineups = data.get("lineups",[])
+    if not isinstance(events,list) or len(events)>100 or not isinstance(lineups,list) or len(lineups)>50:
+        raise web.HTTPBadRequest(text="Eventos ou escalações excedem o limite permitido.")
+    allowed_events={"goal","assist","yellow_card","red_card","substitution","note"}
+    clean_events=[]
+    clean_lineups=[]
+    with database() as conn:
+        if not conn.execute("SELECT id FROM matches WHERE id=?",(match_id,)).fetchone():
+            raise web.HTTPNotFound(text="Partida não encontrada.")
+        valid_ids={int(x["id"]) for x in conn.execute("SELECT id FROM players WHERE status='active'")}
+        for item in events:
+            if not isinstance(item,dict) or item.get("event_type") not in allowed_events:
+                raise web.HTTPBadRequest(text="Tipo de evento inválido.")
+            pid=item.get("player_id")
+            if pid not in (None,""):
+                try: pid=int(pid)
+                except (TypeError,ValueError): raise web.HTTPBadRequest(text="Atleta inválido.")
+                if pid not in valid_ids: raise web.HTTPBadRequest(text="Atleta não encontrado.")
+            minute=item.get("minute")
+            if minute not in (None,""):
+                try: minute=int(minute)
+                except (TypeError,ValueError): raise web.HTTPBadRequest(text="Minuto inválido.")
+                if not 0<=minute<=150: raise web.HTTPBadRequest(text="Minuto fora do intervalo.")
+            clean_events.append((match_id,pid,item["event_type"],minute,safe_text(item.get("description"),180,"descrição")))
+        for item in lineups:
+            if not isinstance(item,dict) or item.get("team") not in {"mystrix","opponent"}:
+                raise web.HTTPBadRequest(text="Equipe da escalação inválida.")
+            pid=item.get("player_id")
+            if item["team"]=="mystrix":
+                try: pid=int(pid)
+                except (TypeError,ValueError): raise web.HTTPBadRequest(text="Selecione um atleta do Mystrix.")
+                if pid not in valid_ids: raise web.HTTPBadRequest(text="Atleta não encontrado.")
+                pname=""
+            else:
+                pid=None; pname=safe_text(item.get("player_name"),70,"nome do atleta adversário",True)
+            clean_lineups.append((match_id,item["team"],pid,pname,safe_text(item.get("position"),30,"posição"),1 if item.get("starter",True) else 0))
+        conn.execute("DELETE FROM match_events WHERE match_id=?",(match_id,))
+        conn.execute("DELETE FROM match_lineups WHERE match_id=?",(match_id,))
+        conn.executemany("INSERT INTO match_events(match_id,player_id,event_type,minute,description,created_at) VALUES(?,?,?,?,?,?)",[(m,p,t,n,d,utc_now()) for m,p,t,n,d in clean_events])
+        conn.executemany("INSERT INTO match_lineups(match_id,team,player_id,player_name,position,starter) VALUES(?,?,?,?,?,?)",clean_lineups)
+    return json_response({"saved":True,"events":len(clean_events),"lineups":len(clean_lineups)})
+
+
+async def coach_player_history(request: web.Request) -> web.Response:
+    await require_coach(request)
+    player_id=int(request.match_info["player_id"])
+    with database() as conn:
+        player=conn.execute("SELECT id,display_name FROM players WHERE id=?",(player_id,)).fetchone()
+        if not player: raise web.HTTPNotFound(text="Atleta não encontrado.")
+        events=conn.execute("""SELECT e.*,m.opponent_name,m.match_date,m.competition,m.status,m.score_for,m.score_against
+            FROM match_events e JOIN matches m ON m.id=e.match_id WHERE e.player_id=?
+            ORDER BY COALESCE(m.match_date,'' ) DESC,e.id DESC""",(player_id,)).fetchall()
+        lineup=conn.execute("""SELECT m.id,m.opponent_name,m.match_date,m.competition,m.status,m.score_for,m.score_against,l.position,l.starter
+            FROM match_lineups l JOIN matches m ON m.id=l.match_id WHERE l.player_id=?
+            ORDER BY COALESCE(m.match_date,'') DESC,m.id DESC""",(player_id,)).fetchall()
+    return json_response({"player":dict(player),"events":[dict(x) for x in events],"matches":[dict(x) for x in lineup]})
+
+
+async def coach_strategies(request: web.Request) -> web.Response:
+    await require_coach(request)
+    if request.method=="GET":
+        with database() as conn:
+            rows=conn.execute("SELECT * FROM tactic_strategies ORDER BY updated_at DESC").fetchall()
+        return json_response([{"id":x["id"],"name":x["name"],"formation":x["formation"],"positions":json.loads(x["positions_json"]),"annotations":json.loads(x["annotations_json"]),"updated_at":x["updated_at"]} for x in rows])
+    check_origin(request); data=await read_json(request)
+    name=safe_text(data.get("name"),70,"nome da estratégia",True)
+    formation=data.get("formation","4-3-3")
+    if formation not in FORMATIONS: raise web.HTTPBadRequest(text="Formação inválida.")
+    positions=data.get("positions",[]); annotations=data.get("annotations",[])
+    if not isinstance(positions,list) or len(positions)>40 or not isinstance(annotations,list) or len(annotations)>120:
+        raise web.HTTPBadRequest(text="Estratégia inválida.")
+    now=utc_now()
+    with database() as conn:
+        cur=conn.execute("INSERT INTO tactic_strategies(name,formation,positions_json,annotations_json,created_at,updated_at) VALUES(?,?,?,?,?,?)",(name,formation,json.dumps(positions),json.dumps(annotations),now,now))
+    return json_response({"id":int(cur.lastrowid),"saved":True},status=201)
+
+
+async def delete_strategy(request: web.Request) -> web.Response:
+    await require_coach(request); check_origin(request)
+    sid=int(request.match_info["strategy_id"])
+    with database() as conn:
+        cur=conn.execute("DELETE FROM tactic_strategies WHERE id=?",(sid,))
+        if not cur.rowcount: raise web.HTTPNotFound(text="Estratégia não encontrada.")
+    return json_response({"deleted":True})
+
 async def player_skin(request: web.Request) -> web.Response:
     try:
         player_id = int(request.match_info["player_id"])
@@ -1179,6 +1371,15 @@ def create_app() -> web.Application:
     app.router.add_post("/api/coach/applications/{application_id}/decision", decide_application)
     app.router.add_get("/api/coach/squad", coach_squad)
     app.router.add_get("/api/coach/matches", coach_matches)
+    app.router.add_get("/api/coach/competitions", coach_competitions)
+    app.router.add_post("/api/coach/competitions", create_competition)
+    app.router.add_delete("/api/coach/competitions/{competition_id}", delete_competition)
+    app.router.add_get("/api/coach/matches/{match_id}/details", coach_match_details)
+    app.router.add_put("/api/coach/matches/{match_id}/details", save_match_details)
+    app.router.add_get("/api/coach/players/{player_id}/history", coach_player_history)
+    app.router.add_route("GET", "/api/coach/strategies", coach_strategies)
+    app.router.add_post("/api/coach/strategies", coach_strategies)
+    app.router.add_delete("/api/coach/strategies/{strategy_id}", delete_strategy)
     app.router.add_get("/api/coach/trophies", coach_trophies)
     app.router.add_post("/api/coach/trophies", create_trophy)
     app.router.add_patch("/api/coach/trophies/{trophy_id}", update_trophy)
